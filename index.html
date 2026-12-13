@@ -23,6 +23,9 @@
   <!-- CSS + Blogger Loader -->
   <link rel="stylesheet" href="desktop.css" />
   <script src="desktop.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="mpathy-config.js"></script>
+  <script defer src="mpathy.js"></script>
 
   <script>
 function loadAllFeeds() {
@@ -132,6 +135,10 @@ function loadAllFeeds() {
         <div class="icon-envelope"></div>
         <span class="icon-label">mEnvelope</span>
         <span class="icon-badge" id="envelope-badge">0</span>
+      </div>
+      <div class="desktop-icon m-pathy" data-window-id="mpathy" role="button" tabindex="0" aria-label="Open mPathy">
+        <svg class="icon-pathy" viewBox="0 0 100 95" aria-hidden="true"><path d="M19 13 H76 Q84 13 84 21 V61 Q84 69 76 69 H40 L22 83 Q18 86 18 81 V69 H17 Q9 69 9 61 V21 Q9 13 19 13 Z" fill="rgba(0,0,0,.04)" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 56 C40 51 25 43 29 33 C33 24 43 28 47 34 C51 28 61 24 65 33 C69 43 54 51 48 56 Q47 57 46 56Z" fill="#808080"/></svg>
+        <span class="icon-label">mPathy</span><span class="icon-badge" id="mpathy-badge" hidden></span>
       </div>
     </div>
 
@@ -348,6 +355,16 @@ function loadAllFeeds() {
       </div>
       <div class="wincontent">
         <div id="mChaptersContent" class="poetry-area">Loading mChapters...</div>
+      </div>
+    </div>
+
+    <div class="window closed" data-window-id="mpathy" style="top:240px; left:260px;">
+      <div class="windowHeader"><span class="windowTitle">mPathy</span><div><span class="winminimize">–</span><span class="winmaximize">□</span><span class="winclose">x</span></div></div>
+      <div class="wincontent">
+        <form id="mpathy-form"><input id="mpathy-name" maxlength="60" placeholder="Nickname (optional)" aria-label="Nickname (optional)"><textarea id="mpathy-thought" maxlength="3000" rows="5" required placeholder="Whatever weighs on your mind, leave it here..." aria-label="Your thought"></textarea><div class="mpathy-actions"><small>Posts are public. Avoid sharing private details.</small><button type="submit" disabled>Post</button></div></form>
+        <p id="mpathy-status" role="status"></p><div id="mpathy-entries"></div>
+        <button id="mpathy-more" hidden>More</button>
+        <details id="mpathy-owner"><summary>Owner</summary><form id="mpathy-login"><input type="email" autocomplete="username" required placeholder="Owner email" aria-label="Owner email"><input type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password"><button>Sign in</button></form><button id="mpathy-logout" hidden>Sign out</button></details>
       </div>
     </div>
 

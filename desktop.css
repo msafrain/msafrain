@@ -732,3 +732,29 @@
     height: 80px;
   }
 }
+
+/* mPathy: shared icon grid, existing artwork retained */
+#mSafrain .desktop-icon.m-diary, #mSafrain .desktop-icon.m-envelope, #mSafrain .desktop-icon.m-pathy {right:3vw; display:flex; flex-direction:column; align-items:center; height:64px; justify-content:flex-end;}
+#mSafrain .desktop-icon.m-diary {top:14vh;}
+#mSafrain .desktop-icon.m-envelope {top:calc(14vh + 76px);}
+#mSafrain .desktop-icon.m-pathy {top:calc(14vh + 152px);}
+#mSafrain .icon-pathy {width:52px;height:48px;display:block;margin:0 auto 4px;}
+#mSafrain .desktop-icon .icon-label {line-height:14px; margin-top:2px;}
+#mSafrain .desktop-icon .icon-badge[hidden], #mSafrain [data-window-id="mpathy"] [hidden] {display:none!important;}
+#mSafrain .window[data-window-id="mpathy"] {width:460px;height:540px;max-width:95vw;}
+#mSafrain [data-window-id="mpathy"] .wincontent {font-size:13px;}
+#mSafrain #mpathy-form, #mSafrain #mpathy-login {display:grid;gap:8px;}
+#mSafrain #mpathy-form input, #mSafrain #mpathy-form textarea, #mSafrain #mpathy-login input, #mSafrain .mpathy-reply-input {width:100%;border:1px solid #ccc;border-radius:4px;padding:9px;font:inherit;background:#fff;color:#222;}
+#mSafrain #mpathy-form textarea, #mSafrain .mpathy-reply-input {resize:vertical;}
+#mSafrain .mpathy-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#mSafrain .mpathy-actions small, #mSafrain #mpathy-status, #mSafrain .mpathy-pending, #mSafrain #mpathy-owner {color:#777;font-size:11px;}
+#mSafrain .mpathy-entry {border-top:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere;}
+#mSafrain .mpathy-entry p {white-space:pre-wrap;margin:8px 0;line-height:1.5;}
+#mSafrain .mpathy-response {border-left:2px solid #bbb;padding-left:10px;margin-top:10px;}
+#mSafrain #mpathy-owner {margin-top:18px;}
+@media(max-width:768px){#mSafrain .desktop-icon.m-diary,#mSafrain .desktop-icon.m-envelope,#mSafrain .desktop-icon.m-pathy {position:fixed!important;right:12px;z-index:6000!important;} #mSafrain .desktop-icon.m-diary{top:70px;} #mSafrain .desktop-icon.m-envelope{top:146px;} #mSafrain .desktop-icon.m-pathy{top:222px;}}
+
+#mSafrain .desktop-icon.m-diary, #mSafrain .desktop-icon.m-envelope, #mSafrain .desktop-icon.m-pathy {height:68px;display:grid;grid-template-rows:50px 14px;gap:4px;justify-items:center;align-items:center;justify-content:center;}
+#mSafrain .desktop-icon .icon-diary,#mSafrain .desktop-icon .icon-envelope,#mSafrain .desktop-icon .icon-pathy {margin:0;flex-shrink:0;}
+#mSafrain .icon-pathy {width:56px;height:50px;}
+#mSafrain .desktop-icon .icon-label {margin:0;}
