@@ -741,7 +741,7 @@
 #mSafrain .icon-pathy {width:52px;height:48px;display:block;margin:0 auto 4px;}
 #mSafrain .desktop-icon .icon-label {line-height:14px; margin-top:2px;}
 #mSafrain .desktop-icon .icon-badge[hidden], #mSafrain [data-window-id="mpathy"] [hidden] {display:none!important;}
-#mSafrain .window[data-window-id="mpathy"] {width:460px;height:540px;max-width:95vw;}
+
 #mSafrain [data-window-id="mpathy"] .wincontent {font-size:13px;}
 #mSafrain #mpathy-form, #mSafrain #mpathy-login {display:grid;gap:8px;}
 #mSafrain #mpathy-form input, #mSafrain #mpathy-form textarea, #mSafrain #mpathy-login input, #mSafrain .mpathy-reply-input {width:100%;border:1px solid #ccc;border-radius:4px;padding:9px;font:inherit;background:#fff;color:#222;}
@@ -758,3 +758,29 @@
 #mSafrain .desktop-icon .icon-diary,#mSafrain .desktop-icon .icon-envelope,#mSafrain .desktop-icon .icon-pathy {margin:0;flex-shrink:0;}
 #mSafrain .icon-pathy {width:56px;height:50px;}
 #mSafrain .desktop-icon .icon-label {margin:0;}
+
+/* mPathy controls: match desktop styling and comfortable touch targets */
+#mSafrain .window[data-window-id="mpathy"] button {
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  min-height: 34px;
+  min-width: 76px;
+  padding: 7px 15px;
+  border: 1px solid #bfc2c5;
+  border-radius: 5px;
+  background: #e8e9eb;
+  color: #222;
+  cursor: pointer;
+}
+#mSafrain .window[data-window-id="mpathy"] button:hover:not(:disabled) {background:#d9dcdf;}
+#mSafrain .window[data-window-id="mpathy"] button:focus-visible {outline:2px solid #777;outline-offset:2px;}
+#mSafrain .window[data-window-id="mpathy"] button:disabled {opacity:.5;cursor:default;}
+#mSafrain .mpathy-entry button {margin:8px 8px 0 0;}
+#mSafrain #mpathy-logout {margin-top:8px;}
+#mSafrain #mpathy-login button {justify-self:start;}
+@media(max-width:768px){
+  #mSafrain .window[data-window-id="mpathy"] button {min-height:44px;font-size:14px;}
+  #mSafrain #mpathy-form input, #mSafrain #mpathy-form textarea, #mSafrain #mpathy-login input, #mSafrain .mpathy-reply-input {font-size:16px;}
+}
