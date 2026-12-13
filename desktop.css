@@ -784,3 +784,6 @@
   #mSafrain .window[data-window-id="mpathy"] button {min-height:44px;font-size:14px;}
   #mSafrain #mpathy-form input, #mSafrain #mpathy-form textarea, #mSafrain #mpathy-login input, #mSafrain .mpathy-reply-input {font-size:16px;}
 }
+
+/* Remove divider immediately above the first mPathy entry only. */
+#mSafrain #mpathy-entries > .mpathy-entry:first-child {border-top:0;}
