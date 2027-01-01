@@ -806,3 +806,7 @@
   border-radius:5px; font-size:12px; cursor:pointer;
 }
 #mSound #beat-sync[aria-pressed=true] { background:#105b46; color:white; }
+#mSound .mood-display, #mSound .mood-launch { cursor:pointer; text-align:left; }
+#mSound .mood-display-bottom { overflow-wrap:anywhere; max-height:4.5em; overflow:auto; }
+#mSound #mood-list iframe { display:block; width:100%; height:min(300px,48dvh); border:none; margin-bottom:8px; }
+#mSound button:focus-visible { outline:2px solid #13745b; outline-offset:2px; }

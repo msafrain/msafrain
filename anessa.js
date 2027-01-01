@@ -266,7 +266,7 @@ sync.addEventListener('click',async e=>{
   session={context};
   const stream=await navigator.mediaDevices.getDisplayMedia({
    video:true,audio:{suppressLocalAudioPlayback:false},
-   selfBrowserSurface:'exclude',systemAudio:'exclude'
+   selfBrowserSurface:'include',preferCurrentTab:true,systemAudio:'exclude'
   });
   if(id!==requestId){stream.getTracks().forEach(track=>track.stop());return;}
   session.stream=stream;
