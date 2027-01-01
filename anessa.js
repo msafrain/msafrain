@@ -1,6 +1,6 @@
 (()=> {
 'use strict';
-const root=document.getElementById('mSafrain'),canvas=document.getElementById('mood-visualizer'),btn=document.getElementById('mood-visualizer-toggle'),player=document.getElementById('mSound'),ctx=canvas.getContext('2d');
+const root=document.getElementById('mSafrain'),canvas=document.getElementById('mood-visualizer'),btn=document.getElementById('mood-visualizer-toggle'),ctx=canvas.getContext('2d');
 const W=1200,H=675,cx=W/2,horizon=302;
 let active=false,clock=0,distance=0,energy=0,beat=0,previous=0,raf=0,rotation=0;
 const fingers=new Map();let lastSingle=null,lastTwist=null;
@@ -8,12 +8,10 @@ let driveSpeed=60,bodyX=0,bodyY=0,bodyRoll=0,bodyVX=0,bodyVY=0,bodyVR=0,tailPuls
 const motionHistory=[],beatHistory=[];
 function historyAt(hist,t,fallback){if(!hist.length)return fallback;for(let i=hist.length-1;i>=0;i--){if(hist[i].t<=t){if(i===hist.length-1)return hist[i];let a=hist[i],b=hist[i+1],f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t||1))),o={};for(let k in a)o[k]=typeof a[k]==='number'?a[k]+(b[k]-a[k])*f:a[k];return o}}return hist[0]}
 
-const gentle=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 function resize(){if(!active)return;const d=Math.min(devicePixelRatio||1,1.6),r=canvas.getBoundingClientRect();canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));draw();}
-
 const rand=n=>{let v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const stars=Array.from({length:160},(_,i)=>[rand(i+11)*W,rand(i+301)*horizon*.94,rand(i+700)*1.45+.35,rand(i+1300)]);
-function path(pts,fill,stroke,lw=1){ctx.beginPath();for(let i=0;i<pts.length;i++)i?ctx.lineTo(...pts[i]):ctx.moveTo(...pts[i]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}}
 function line(x,y,x2,y2,col,w=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);
  // Low-cost emerald halo around the mesh; red car uses its own red shadow.
  if(col.startsWith('rgba(0,')||col.startsWith('rgba(17,192,')||col.startsWith('rgba(14,')||col.startsWith('rgba(31,')){
@@ -21,17 +19,15 @@ function line(x,y,x2,y2,col,w=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y
   if(opacity>.16){ctx.strokeStyle='rgba(0,225,146,'+Math.min(.16,opacity*.24)+')';ctx.lineWidth=w+2.5;ctx.stroke();}
  }
  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
-function glow(x,y,r,col){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function terrainHeight(j,k,side){if(j===0)return 0;let a=rand(k*17+j*7+side*712);return (Math.sin(j*.76)*.48+.62)*(2.5+7.5*a)+2.2*Math.sin(k*.37+j*.73+side)}
 function project(x,z,y=0){let p=8.8/z;return [cx+x*50*p,horizon+(5.4-y)*50*p]}
 function draw(){
  // The overlay is cleared to transparent each frame. No solid fills.
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
  // Uniform scaling keeps the half-sun circular at any viewport aspect ratio.
- const portrait=canvas.width<canvas.height;
- const sy=portrait?Math.min(canvas.width/382,canvas.height/H*.82):canvas.height/H;
+ const sy=Math.min(canvas.height/H,canvas.width/394);
  ctx.setTransform(sy,0,0,sy,(canvas.width-W*sy)/2,(canvas.height-H*sy)/2);
- ctx.translate(W/2,H/2);ctx.rotate(rotation);if(portrait)ctx.translate(0,-42);ctx.translate(-W/2,-H/2);
+ ctx.translate(W/2,H/2);ctx.rotate(rotation);ctx.translate(-W/2,-H/2);
  ctx.lineCap='round';ctx.lineJoin='round';
  // Sparse emerald star points: outlined, not filled.
  for(const [x,y,r,a] of stars){
@@ -241,84 +237,17 @@ function draw(){
  ctx.shadowBlur=0;
  ctx.restore();
 }
-const sync=document.getElementById('beat-sync');
-const promptText=sync.textContent;
-const supported=!!(navigator.mediaDevices?.getDisplayMedia && window.AudioContext);
-let session=null, requestId=0;
-function stopSync(message=promptText){
- requestId++;
- if(session){
-  session.stream?.getTracks().forEach(track=>track.stop());
-  session.context.close().catch(()=>{});
-  session=null;
- }
- sync.disabled=false;
- sync.textContent=message;
- sync.setAttribute('aria-pressed','false');
-}
-sync.addEventListener('click',async e=>{
- e.stopPropagation();
- if(session){stopSync();return;}
- const id=++requestId;
- sync.disabled=true;
- try{
-  const context=new AudioContext();
-  session={context};
-  const stream=await navigator.mediaDevices.getDisplayMedia({
-   video:true,audio:{suppressLocalAudioPlayback:false},
-   selfBrowserSurface:'include',preferCurrentTab:true,systemAudio:'exclude'
-  });
-  if(id!==requestId){stream.getTracks().forEach(track=>track.stop());return;}
-  session.stream=stream;
-  const audio=stream.getAudioTracks()[0];
-  const surface=stream.getVideoTracks()[0]?.getSettings().displaySurface;
-  stream.getVideoTracks().forEach(track=>track.stop());
-  if(!audio || (surface && surface!=='browser')){
-   stopSync('Retry · Choose a browser tab and share tab audio');return;
-  }
-  audio.onended=()=>{if(id===requestId)stopSync()};
-  await context.resume();
-  if(id!==requestId)return;
-  const source=context.createMediaStreamSource(stream);
-  const analyser=context.createAnalyser();
-  analyser.fftSize=2048;
-  analyser.smoothingTimeConstant=.25;
-  source.connect(analyser);
-  Object.assign(session,{source,analyser,bins:new Uint8Array(analyser.frequencyBinCount),
-   floor:.1,previousBass:0,lastHit:-Infinity});
-  sync.disabled=false;
-  sync.textContent='Tab audio connected · Stop sync';
-  sync.setAttribute('aria-pressed','true');
- }catch(err){
-  if(id===requestId)stopSync(err.name==='NotAllowedError'?promptText:'Audio unavailable · Retry sync');
- }
-});
-function sampleBass(s,t,dt){
- s.analyser.getByteFrequencyData(s.bins);
- const limit=Math.ceil(180*s.analyser.fftSize/s.context.sampleRate);
- let bass=0;
- for(let i=1;i<limit;i++)bass+=s.bins[i]/255;
- bass/=limit-1;
- const rise=bass-s.previousBass;
- if(bass>.09 && bass>s.floor*1.12 && rise>.025 && t-s.lastHit>210){
-  beat=gentle.matches ? .08:Math.min(1,.48+rise*3);
-  s.lastHit=t;
- }
- s.previousBass=bass;
- s.floor+=(bass-s.floor)*(1-Math.exp(-dt*3));
- return bass;
-}
-
 function update(t){
  if(!active)return;
  let dt=Math.min(.045,Math.max(0,(t-previous)/1000));previous=t;
- let target=session?.analyser?sampleBass(session,t,dt):null;
- if(gentle.matches) dt*=.16;
- if(target===null){
- target=.14+.08*Math.sin(clock*2.6);
- if(Math.floor(clock*1.85)!==Math.floor((clock+dt)*1.85))beat=gentle.matches ? .08:.53;
- }
- energy+=(target-energy)*.15;beat*=Math.pow(.025,dt);clock+=dt;
+
+ // SoundCloud plays in a separate origin. Drive autonomously without audio access.
+ if(reduced.matches) dt *= .14;
+ const target=.14+.08*Math.sin(clock*2.6);
+ if(!reduced.matches && Math.floor(clock*1.85)!==Math.floor((clock+dt)*1.85)) beat=.53;
+ energy+=(target-energy)*(1-Math.exp(-dt*10));
+ beat*=Math.pow(.025,dt);
+ clock+=dt;
  // Smooth acceleration and damped spring response. Near and far mesh retain the same world speed.
  driveSpeed+=(57+energy*44+beat*34-driveSpeed)*(1-Math.exp(-dt*3.2));
  distance+=dt*driveSpeed;
@@ -335,12 +264,27 @@ function update(t){
  while(beatHistory.length>2&&beatHistory[1].t<clock-1.25)beatHistory.shift();
  draw();raf=requestAnimationFrame(update);
 }
-function toggle(val){
- sync.hidden=!val||!supported;
- if(!val)stopSync();
- active=val;canvas.hidden=!val;root.classList.toggle('mood-visualizing',val);btn.setAttribute('aria-pressed',String(val));
- if(val){window.addEventListener('resize',resize);resize();previous=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(update)}
- else{cancelAnimationFrame(raf);fingers.clear();resetGestureReference();canvas.classList.remove('mood-dragging');window.removeEventListener('resize',resize);rotation=0;canvas.width=canvas.height=1;}
+
+function toggle(val) {
+ active=val;
+ canvas.hidden=!val;
+ root.classList.toggle('mood-visualizing',val);
+ btn.setAttribute('aria-pressed',String(val));
+ if(val){
+   window.addEventListener('resize',resize);
+   resize();
+   previous=performance.now();
+   raf=requestAnimationFrame(update);
+ }else{
+   window.removeEventListener('resize',resize);
+   cancelAnimationFrame(raf);
+   fingers.clear();
+   resetGestureReference();
+   rotation=0;
+   canvas.classList.remove('mood-dragging');
+   canvas.width=canvas.height=1;
+   motionHistory.length=beatHistory.length=0;
+ }
 }
 // Visualizer orientation: mouse or one finger drags, two fingers twist.
 function resetGestureReference(){
@@ -348,6 +292,7 @@ function resetGestureReference(){
  lastSingle=pts.length===1?pts[0]:null;
  lastTwist=pts.length>=2?Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x):null;
 }
+canvas.addEventListener("wheel", e => e.preventDefault(), {passive:false});
 canvas.addEventListener('pointerdown',e=>{
  if(!active||(e.pointerType==='mouse'&&e.button!==0))return;
  e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
@@ -372,16 +317,11 @@ canvas.addEventListener('pointerup',endGesture);
 canvas.addEventListener('pointercancel',endGesture);
 canvas.addEventListener('lostpointercapture',endGesture);
 canvas.addEventListener('dblclick',()=>{rotation=0;draw()});
-btn.addEventListener('click',e=>{
- e.stopPropagation(); // Keep visualizer clicks separate from playlist analytics.
- toggle(!active);
+
+btn.addEventListener('click', e=>{
+  e.stopPropagation(); // Keep visualizer actions out of the player-open metric.
+  toggle(!active);
 });
-document.addEventListener('keydown',e=>{
- if(active && e.key==='Escape'){
-  e.stopImmediatePropagation();
-  toggle(false);
-  btn.focus({preventScroll:true});
- }
-},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)toggle(false)});
 window.addEventListener('pagehide',()=>{if(active)toggle(false)});
 })();
