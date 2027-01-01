@@ -161,37 +161,6 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-#mSafrain .windowHeader span.winclose,
-#mSafrain .windowHeader span.winmaximize,
-#mSafrain .windowHeader span.winminimize {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  margin-left: 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
-  cursor: pointer;
-  background: rgba(0, 0, 0, 0.08);
-  color: #111;
-}
-
-#mSafrain .windowHeader span.winclose:hover {
-  background: #ef4444;
-  color: #fff;
-}
-
-#mSafrain .windowHeader span.winmaximize:hover {
-  background: #22c55e;
-  color: #fff;
-}
-
-#mSafrain .windowHeader span.winminimize:hover {
-  background: #eab308;
-  color: #111;
-}
-
 #mSafrain .wincontent {
   padding: 10px;               /* FIXED uniform spacing */
   width: calc(100% - 20px);
@@ -688,51 +657,6 @@
 }
 
 
-/* =============== mSound: compact persistent Spotify player =============== */
-#mSound {
-  position: fixed;
-  right: 12px;
-  bottom: 48px;
-  width: 320px;
-  z-index: 2050;
-  background: #f3f4f6;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
-  padding: 5px;
-}
-
-#mSound .msound-label {
-  display: block;
-  margin: 0 0 4px 2px;
-  font-size: 11px;
-  line-height: 1;
-  color: #111;
-}
-
-#mSound iframe {
-  display: block;
-  width: 100%;
-  height: 80px;
-  border: 0;
-  border-radius: 4px;
-}
-
-@media (max-width: 768px) {
-  #mSound {
-    position: sticky;
-    right: auto;
-    bottom: 0;
-    width: calc(100% - 16px);
-    margin: 8px;
-    z-index: 5500;
-  }
-
-  #mSound iframe {
-    width: 100%;
-    height: 80px;
-  }
-}
-
 /* mPathy: shared icon grid, existing artwork retained */
 #mSafrain .desktop-icon.m-diary, #mSafrain .desktop-icon.m-envelope, #mSafrain .desktop-icon.m-pathy {right:3vw; display:flex; flex-direction:column; align-items:center; height:64px; justify-content:flex-end;}
 #mSafrain .desktop-icon.m-diary {top:14vh;}
@@ -760,7 +684,7 @@
 #mSafrain .desktop-icon .icon-label {margin:0;}
 
 /* mPathy controls: match desktop styling and comfortable touch targets */
-#mSafrain .window[data-window-id="mpathy"] button {
+#mSafrain .window[data-window-id="mpathy"] .wincontent button {
   box-sizing: border-box;
   font-family: inherit;
   font-size: 13px;
@@ -774,16 +698,215 @@
   color: #222;
   cursor: pointer;
 }
-#mSafrain .window[data-window-id="mpathy"] button:hover:not(:disabled) {background:#d9dcdf;}
-#mSafrain .window[data-window-id="mpathy"] button:focus-visible {outline:2px solid #777;outline-offset:2px;}
-#mSafrain .window[data-window-id="mpathy"] button:disabled {opacity:.5;cursor:default;}
+#mSafrain .window[data-window-id="mpathy"] .wincontent button:hover:not(:disabled) {background:#d9dcdf;}
+#mSafrain .window[data-window-id="mpathy"] .wincontent button:focus-visible {outline:2px solid #777;outline-offset:2px;}
+#mSafrain .window[data-window-id="mpathy"] .wincontent button:disabled {opacity:.5;cursor:default;}
 #mSafrain .mpathy-entry button {margin:8px 8px 0 0;}
 #mSafrain #mpathy-logout {margin-top:8px;}
 #mSafrain #mpathy-login button {justify-self:start;}
 @media(max-width:768px){
-  #mSafrain .window[data-window-id="mpathy"] button {min-height:44px;font-size:14px;}
+  #mSafrain .window[data-window-id="mpathy"] .wincontent button {min-height:44px;font-size:14px;}
   #mSafrain #mpathy-form input, #mSafrain #mpathy-form textarea, #mSafrain #mpathy-login input, #mSafrain .mpathy-reply-input {font-size:16px;}
 }
 
 /* Remove divider immediately above the first mPathy entry only. */
 #mSafrain #mpathy-entries > .mpathy-entry:first-child {border-top:0;}
+
+/* Window refinement: content is flush with the window itself, not an inset card. */
+html,body{margin:0;min-height:100%;background:#fff;}
+#mSafrain .window .wincontent {
+  width:100%;height:calc(100% - 32px);padding:0!important;
+  margin:0; border:0;border-radius:0;overflow:auto;
+}
+#mSafrain .window .poetry-area {
+  width:100%;min-height:100%;border:0;border-radius:0;padding:0;margin:0;
+  box-shadow:none;background:#fff;white-space:normal;
+}
+#mSafrain .window .poetry-area img,
+#mSafrain .window .poetry-area .mvisual-item,
+#mSafrain .window .poetry-area .yt-wrapper,
+#mSafrain .window .poetry-area .separator,
+#mSafrain .window .poetry-area figure {
+  margin:0!important;padding:0!important;border:0;border-radius:0;width:100%!important;
+}
+#mSafrain .window .poetry-area .separator a {display:block;margin:0!important;padding:0!important;}
+#mSafrain .window .poetry-area p:has(img),#mSafrain .window .poetry-area p:has(iframe) {padding:0!important;margin:0!important;}
+#mSafrain .window .poetry-area p:not(:has(img)):not(:has(iframe)),#mSafrain .window .post-date {padding-left:10px;padding-right:10px;}
+#mSafrain .window .post-date {padding-top:7px;margin-bottom:6px;}
+#mSafrain .window .poetry-area hr {border:0;border-top:1px solid #b7b7b7;margin:0;}
+#mSafrain .window[data-window-id="bysafrain"] .wincontent {padding:0;overflow:hidden;}
+#mSafrain .by-split {display:grid;grid-template-columns:39% 61%;height:100%;min-height:0;font-size:13px;line-height:1.45;}
+#mSafrain .by-left,#mSafrain .by-right {min-width:0;min-height:0;overflow:auto;}
+#mSafrain .by-left {background:#fff;border-right:1px solid #bcbec1;}
+#mSafrain .by-right {background:#fff;}
+#mSafrain .by-identity {padding:12px 13px 11px;border-bottom:1px solid #c7c7c7;background:#fff;}
+#mSafrain .by-identity p{margin:0 0 5px!important;}
+#mSafrain .by-identity p:last-child{margin:0!important;}
+#mSafrain .by-identity a{color:#111;text-decoration:underline;text-underline-offset:2px;}
+#mSafrain .by-section-title {padding:7px 13px;color:#444;font-size:12px;font-weight:600;background:#fff;border-bottom:1px solid #c7c7c7;}
+#mSafrain .by-projects,#mSafrain .by-categories{list-style:none;margin:0;padding:0;}
+#mSafrain .by-projects li {border-bottom:1px solid #ddd;}
+#mSafrain .by-projects a {display:block;padding:7px 13px;text-decoration:none;color:#111;overflow-wrap:anywhere;}
+#mSafrain .by-projects a:hover,#mSafrain .by-category:hover{background:#dfe3e6;text-decoration:none;}
+#mSafrain .by-guide {padding:12px 13px;border-bottom:1px solid #ccc;margin:0!important;background:#fff;}
+#mSafrain .by-categories li {border-bottom:1px solid #e1e1e1;}
+#mSafrain .by-category {width:100%;display:grid;grid-template-columns:116px minmax(0,1fr) 12px;align-items:center;text-align:left;gap:9px;border:0;background:transparent;padding:9px 13px;font-size:13px;line-height:1.4;cursor:pointer;color:#111;}
+#mSafrain .by-category span:nth-child(2){color:#555;}
+#mSafrain .by-arrow{font-size:18px;line-height:1;color:#808080;text-align:right;}
+#mSafrain .by-category:focus-visible,#mSafrain .by-projects a:focus-visible {outline:2px solid #777;outline-offset:-2px;}
+#mSafrain .window[data-window-id="mpathy"] .wincontent {padding:0;}
+#mSafrain #mpathy-form {gap:8px;padding:8px 10px 0;}
+#mSafrain #mpathy-status,#mSafrain #mpathy-owner,#mSafrain #mpathy-more {margin:8px 10px;}
+#mSafrain .mpathy-entry {padding:12px 10px;}
+#mSafrain [hidden]{display:none!important;}
+#mSafrain .window.fullSizeWindow {width:auto!important;height:auto!important;}
+@media(max-width:768px){
+ #mSafrain .window .wincontent{height:auto!important;max-height:70vh!important;width:100%!important;}
+ #mSafrain .window[data-window-id="bysafrain"] .wincontent{overflow:auto;max-height:70vh!important;}
+ #mSafrain .by-split{height:auto;grid-template-columns:1fr;}
+ #mSafrain .by-left{border-right:0;border-bottom:1px solid #bcbec1;}
+ #mSafrain .by-left,#mSafrain .by-right{overflow:visible;}
+ #mSafrain .by-category{grid-template-columns:100px minmax(0,1fr) 12px;}
+ #mSafrain .desktop-icons{display:flex;justify-content:flex-end;gap:8px;padding:0 12px;}
+ #mSafrain .desktop-icon.m-diary,#mSafrain .desktop-icon.m-envelope,#mSafrain .desktop-icon.m-pathy{position:relative!important;top:auto;right:auto;}
+}
+
+/* Slim menu, using mSafrain's own interface and labels. */
+#mSafrain .openWindowButtons {
+ position:fixed;top:0;left:0;right:0;height:30px;background:#e4e5e7;
+ border-bottom:1px solid #a6a8ac;display:flex;align-items:center;gap:0;
+ padding:0 7px;z-index:2100;overflow-x:auto;scrollbar-width:none;
+ flex-wrap:nowrap;
+}
+#mSafrain .openWindowButtons::-webkit-scrollbar{display:none;}
+#mSafrain .openWindowButtons .openWindow,#mSafrain .openWindowButtons .topMenuButton{
+ flex:0 0 auto;border:0;border-radius:0;box-shadow:none;background:transparent;
+ color:#171717;height:29px;padding:0 10px;font-size:12px;white-space:nowrap;
+ font-weight:400;line-height:29px;
+}
+#mSafrain .openWindowButtons .openWindow:hover,#mSafrain .openWindowButtons .topMenuButton:hover{background:#d2d5d9;}
+#mSafrain .openWindowButtons .menu-active{background:#365e95!important;color:white!important;}
+#mSafrain .top-dropdown{top:30px;border-radius:0;gap:0;padding:3px 0;background:#f5f5f5;border:1px solid #b6b7b9;min-width:166px;box-shadow:0 3px 5px #0002;}
+#mSafrain .top-dropdown .openWindow{margin:0;padding:5px 15px;border:0;background:transparent;border-radius:0;color:#111;font-size:12px;line-height:16px;text-align:left;}
+#mSafrain .top-dropdown .menu-section-end{border-bottom:1px solid #d3d4d6;margin-bottom:3px;padding-bottom:7px;}
+#mSafrain .top-dropdown .openWindow:is(:hover,:focus-visible){background:#365e95;color:#fff;}
+#mSafrain .openWindowButtons button:focus-visible,#mSafrain .top-dropdown button:focus-visible{outline:2px solid #365e95;outline-offset:-2px;}
+/* Existing title bars, reorganised with small circular controls on the left. */
+#mSafrain .windowHeader{position:relative;height:32px;display:flex;align-items:center;justify-content:center;background:#e1e3e5;border-bottom:1px solid #b8bcc0;padding:0 78px;}
+#mSafrain .windowTitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:13px;font-weight:500;}
+#mSafrain .windowHeader .window-controls{position:absolute;top:0;left:8px;height:31px;display:flex;align-items:center;gap:7px;}
+#mSafrain .windowHeader .window-controls button{margin:0;width:13px;height:13px;line-height:11px;font-size:10px;font-weight:700;border:1px solid #0002;border-radius:50%;display:grid;place-items:center;color:transparent;transition:color .1s;cursor:pointer;}
+#mSafrain .windowHeader .window-controls .winclose{background:#ef625b;}
+#mSafrain .windowHeader .window-controls .winminimize{background:#ecb840;}
+#mSafrain .windowHeader .window-controls .winmaximize{background:#65bd66;}
+#mSafrain .windowHeader .window-controls:hover button,#mSafrain .windowHeader .window-controls button:focus-visible{color:#313131;}
+#mSafrain .windowHeader .window-controls button:focus-visible{outline:2px solid #666;outline-offset:2px;}
+#mSafrain .m-prefix{font-style:italic;font-weight:inherit;color:inherit;font-size:inherit;font-family:inherit;line-height:inherit;display:inline;}
+#mSafrain .desktop-root{position:relative;min-height:100vh;}
+@media(max-width:768px){
+ #mSafrain{padding-top:38px!important;}
+ #mSafrain .openWindowButtons{padding:0 4px;height:34px;flex-wrap:nowrap;}
+ #mSafrain .openWindowButtons .openWindow,#mSafrain .openWindowButtons .topMenuButton{font-size:12px;height:33px;line-height:33px;padding:0 8px;}
+ #mSafrain .top-dropdown{top:34px;z-index:6001!important;}
+ #mSafrain .window{scroll-margin-top:37px;}
+ #mSafrain .windowHeader .window-controls{left:8px;gap:9px;}
+ #mSafrain .windowHeader .window-controls button{width:16px;height:16px;}
+ #mSafrain .desktop-root{min-height:0;}
+ #mSafrain .window.fullSizeWindow{position:relative!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100%!important;height:auto!important;}
+}
+
+/* Reference refinement: white content panes, soft neutral desktop chrome. */
+html,body,#mSafrain {background:#fff;}
+#mSafrain .window {border:1px solid #a6a9ac;border-radius:7px;background:white;}
+#mSafrain .window.activeWindow {border-color:#8a8e92;}
+#mSafrain .openWindowButtons {
+ height:27px;background:linear-gradient(#f4f4f4,#d8dadd);
+ border-bottom:1px solid #a0a4a8;
+}
+#mSafrain .openWindowButtons .openWindow,#mSafrain .openWindowButtons .topMenuButton {
+ height:26px;line-height:26px;
+}
+#mSafrain .top-dropdown {
+ top:27px;background:#fff;border:1px solid #aeb1b4;
+ border-radius:0 0 4px 4px;box-shadow:0 4px 8px #0002;
+}
+#mSafrain .windowHeader {
+ background:linear-gradient(#f2f2f3,#d9dbde);
+ border-bottom:1px solid #aeb2b6;
+}
+#mSafrain .window:not(.activeWindow) .windowHeader {background:#eceeef;}
+#mSafrain .window:not(.activeWindow) .window-controls button {background:#d5d7d9;border-color:#bfc1c4;}
+#mSafrain .window[data-window-id="bysafrain"] .wincontent,
+#mSafrain .by-split,#mSafrain .by-left,#mSafrain .by-right,
+#mSafrain .by-identity,#mSafrain .by-section-title,#mSafrain .by-guide {background:#fff;}
+#mSafrain .by-left {border-right:1px solid #b9bdc0;}
+#mSafrain .by-projects li,#mSafrain .by-categories li {border-bottom-color:#e2e3e4;}
+#mSafrain .by-projects a:hover,#mSafrain .by-category:hover {background:#edf1f6;}
+@media(max-width:768px) {
+ #mSafrain .openWindowButtons {height:34px;}
+ #mSafrain .openWindowButtons .openWindow,#mSafrain .openWindowButtons .topMenuButton{height:33px;line-height:33px;}
+ #mSafrain .top-dropdown{top:34px;}
+ #mSafrain .by-left{border-right:0;}
+}
+
+/* mMood — compact external playlist launcher, keeps its position while scrolling. */
+#mSafrain #mSound{
+ position:fixed!important;right:12px!important;bottom:48px!important;
+ left:auto!important;top:auto!important;z-index:2050!important;width:342px;
+ margin:0;padding:9px 10px;background:linear-gradient(180deg,#e0e1e1 0%,#b8babc 100%);
+ border:1px solid #a2a5a6;border-radius:8px;box-shadow:0 2px 7px #0002;
+}
+#mSafrain #mSound .mood-unit{display:flex;align-items:center;gap:10px;}
+#mSafrain #mSound .mood-launch{
+ text-decoration:none;flex:0 0 44px;width:44px;height:44px;border-radius:50%;
+ display:grid;place-items:center;color:#343637;background:linear-gradient(#fff,#d9dadb);
+ border:1px solid #8b8e90;box-shadow:inset 0 1px 1px #fff,0 1px 2px #0002;
+ font-size:17px;
+}
+#mSafrain #mSound .mood-launch span{margin-left:2px;}
+#mSafrain #mSound .mood-launch:hover{background:#fff;}
+#mSafrain #mSound .mood-display{
+ display:block;min-width:0;flex:1;background:linear-gradient(#f3f5e7,#e1e5ce);
+ border:1px solid #8d9386;border-radius:5px;box-shadow:inset 0 1px 3px #0002;
+ padding:8px 9px;color:#363b33;text-decoration:none;
+}
+#mSafrain #mSound .mood-display-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+#mSafrain #mSound .mood-display-top strong{font-size:13px;font-weight:650;}
+#mSafrain #mSound .mood-display-top small{font-size:10px;white-space:nowrap;color:#545c4f;}
+#mSafrain #mSound .mood-display-bottom{display:block;font-size:11px;margin-top:4px;color:#4e5549;}
+#mSafrain #mSound a:focus-visible{outline:2px solid #365e95;outline-offset:3px;}
+@media(max-width:768px){
+ #mSafrain{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
+ #mSafrain #mSound{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:370px;margin-left:auto!important;margin-right:auto!important;}
+}
+
+#mSafrain .window.minimizedWindow {display:none!important;}
+#mSafrain .window .yt-wrapper {height:auto;aspect-ratio:16/9;}
+#mSafrain .window .window-controls button {min-height:0;position:relative;}
+#mSafrain .window-controls button::after {content:"";position:absolute;inset:-7px -3px;}
+#mSafrain .top-dropdown {max-height:calc(100dvh - 35px);overflow:auto;}
+#mSafrain .top-dropdown button {flex-shrink:0;}
+#mSafrain .window.fullSizeWindow > .ui-resizable-handle {display:none!important;}
+@media(min-width:769px) {
+  #mSafrain .window {max-width:100vw;max-height:calc(100vh - 67px);}
+  #mSafrain .window.fullSizeWindow {top:27px!important;}
+}
+@media(max-width:768px) {
+  #mSafrain .window.fullSizeWindow .wincontent {max-height:calc(100dvh - 160px)!important;height:calc(100dvh - 160px)!important;}
+  #mSafrain .window:not(.activeWindow) .windowHeader .winclose {background:#ef625b;}
+  #mSafrain .window:not(.activeWindow) .windowHeader .winminimize {background:#ecb840;}
+  #mSafrain .window:not(.activeWindow) .windowHeader .winmaximize {background:#65bd66;}
+}
+#mSafrain #taskbar {overflow-x:auto;}
+#mSafrain .taskbarPanel {color:inherit;border:1px solid #0002;}
+#mSafrain .mood-unit {line-height:1.15;}
+#mSafrain .by-projects a {padding-block:6px;}
+#mSafrain .by-category {padding-block:8px;}
+@media(max-width:768px) {
+  #mSafrain .window[data-window-id] {height:auto!important;width:100%!important;}
+  #mSafrain .by-split {font-size:12px;}
+  #mSafrain .by-projects a {padding-block:5px;}
+  #mSafrain .by-category {font-size:12px;padding-block:7px;}
+  #mSafrain .by-category span:nth-child(2) {font-size:11px;}
+  #mSafrain .by-identity, #mSafrain .by-guide {padding-block:8px;}
+}
