@@ -704,13 +704,73 @@ function loadAllFeeds() {
     <!-- =============== TASKBAR =============== -->
     
   <!-- =============== mSound =============== -->
-  <div id="mSound" aria-label="mSound">
-    
-    
-  <div class="mood-unit">
-<a class="mood-launch" href="https://soundcloud.com/user-560095829-567171186/sets/mmood" target="_blank" rel="noopener noreferrer" aria-label="Open mMood playlist on SoundCloud" title="Open mMood on SoundCloud"><span aria-hidden="true">▶</span></a>
-<a class="mood-display" href="https://soundcloud.com/user-560095829-567171186/sets/mmood" target="_blank" rel="noopener noreferrer"><span class="mood-display-top"><strong>mMood</strong><small>SoundCloud ↗</small></span><span class="mood-display-bottom">Open playlist</span></a>
-</div></div>
+  <div id="mSound" role="group" aria-label="mMood SoundCloud player">
+    <iframe id="mood-player" title="mMood playlist" inert allow="autoplay; encrypted-media"
+      src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fplaylists%2F2354834667&amp;auto_play=false&amp;visual=false&amp;show_comments=false"></iframe>
+    <div class="mood-unit">
+      <button class="mood-launch" aria-label="Play mMood"><span aria-hidden="true">▶</span></button>
+      <button class="mood-display" aria-expanded="false" aria-controls="mood-player">
+        <span class="mood-display-top"><strong>mMood</strong><small>SoundCloud</small></span>
+        <span class="mood-display-bottom">Show playlist</span>
+      </button>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const frame = document.getElementById("mood-player");
+      const button = document.querySelector(".mood-launch");
+      const display = document.querySelector(".mood-display");
+      const label = display.querySelector(".mood-display-bottom");
+      let widget, ready = false, playing = false, pending = false, timer;
+
+      function expand(open) {
+        frame.inert = !open;
+        display.setAttribute("aria-expanded", String(open));
+        label.textContent = open ? "Hide playlist" : "Show playlist";
+      }
+
+      function update(active) {
+        clearTimeout(timer);
+        pending = false;
+        playing = active;
+        button.firstElementChild.textContent = active ? "Ⅱ" : "▶";
+        button.setAttribute("aria-label", active ? "Pause mMood" : "Play mMood");
+      }
+
+      function fallback() {
+        update(false);
+        expand(true);
+        label.textContent = "Use SoundCloud controls above";
+      }
+
+      display.onclick = () => expand(frame.inert);
+      button.onclick = () => {
+        if (playing) return widget.pause();
+        if (pending) return fallback();
+        pending = true;
+        button.firstElementChild.textContent = "…";
+        timer = setTimeout(fallback, 6000);
+        if (ready) widget.play();
+      };
+
+      const api = document.createElement("script");
+      api.src = "https://w.soundcloud.com/player/api.js";
+      api.onload = () => {
+        widget = SC.Widget(frame);
+        const events = SC.Widget.Events;
+        widget.bind(events.READY, () => {
+          ready = true;
+          if (pending) widget.play();
+        });
+        widget.bind(events.PLAY, () => update(true));
+        widget.bind(events.PAUSE, () => update(false));
+        widget.bind(events.FINISH, () => update(false));
+        widget.bind(events.ERROR, () => { if (pending || playing) fallback(); });
+      };
+      api.onerror = () => { button.onclick = () => expand(true); };
+      document.head.appendChild(api);
+    })();
+  </script>
 <div id="taskbar"></div>
 
   </div> <!-- closes .desktop-root -->

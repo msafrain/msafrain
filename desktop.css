@@ -832,7 +832,7 @@ html,body,#mSafrain {background:#fff;}
  #mSafrain .by-left{border-right:0;}
 }
 
-/* mMood — compact external playlist launcher, keeps its position while scrolling. */
+/* mMood — compact playlist player, keeps its position while scrolling. */
 #mSafrain #mSound{
  position:fixed!important;right:12px!important;bottom:48px!important;
  left:auto!important;top:auto!important;z-index:2050!important;width:342px;
@@ -857,7 +857,7 @@ html,body,#mSafrain {background:#fff;}
 #mSafrain #mSound .mood-display-top strong{font-size:13px;font-weight:650;}
 #mSafrain #mSound .mood-display-top small{font-size:10px;white-space:nowrap;color:#545c4f;}
 #mSafrain #mSound .mood-display-bottom{display:block;font-size:11px;margin-top:4px;color:#4e5549;}
-#mSafrain #mSound a:focus-visible{outline:2px solid #365e95;outline-offset:3px;}
+#mSafrain #mSound button:focus-visible{outline:2px solid #365e95;outline-offset:3px;}
 @media(max-width:768px){
  #mSafrain{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
  #mSafrain #mSound{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:370px;margin-left:auto!important;margin-right:auto!important;}
@@ -964,3 +964,6 @@ html,body,#mSafrain {background:#fff;}
   #mSafrain .desktop-icons { width: 57px; right: 1px; }
   #mSafrain .icon-label { font-size: 9px; }
 }
+#mSafrain #mSound button {cursor:pointer;text-align:left;}
+#mSafrain #mood-player {display:block;width:100%;height:min(300px, 100dvh - 150px);border:0;margin-bottom:8px;}
+#mSafrain #mood-player[inert] {position:absolute;visibility:hidden;pointer-events:none;bottom:100%;left:10px;width:calc(100% - 20px)!important;}
