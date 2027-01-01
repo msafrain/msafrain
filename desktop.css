@@ -689,50 +689,36 @@
 
 
 /* =============== mSound: compact persistent Spotify player =============== */
-#mSound {
-  position: fixed;
-  right: 12px;
-  bottom: 48px;
-  width: 320px;
-  z-index: 2050;
-  background: #f3f4f6;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 6px;
-  padding: 5px;
+/* mMood — compact external playlist launcher, keeps its position while scrolling. */
+#mSafrain #mSound{
+ position:fixed!important;right:12px!important;bottom:48px!important;
+ left:auto!important;top:auto!important;z-index:2050!important;width:342px;
+ margin:0;padding:9px 10px;background:linear-gradient(180deg,#e0e1e1 0%,#b8babc 100%);
+ border:1px solid #a2a5a6;border-radius:8px;box-shadow:0 2px 7px #0002;
 }
-
-#mSound .msound-label {
-  display: block;
-  margin: 0 0 4px 2px;
-  font-size: 11px;
-  line-height: 1;
-  color: #111;
+#mSafrain #mSound .mood-unit{display:flex;align-items:center;gap:10px;}
+#mSafrain #mSound .mood-launch{
+ text-decoration:none;flex:0 0 44px;width:44px;height:44px;border-radius:50%;
+ display:grid;place-items:center;color:#343637;background:linear-gradient(#fff,#d9dadb);
+ border:1px solid #8b8e90;box-shadow:inset 0 1px 1px #fff,0 1px 2px #0002;
+ font-size:17px;
 }
-
-#mSound iframe {
-  display: block;
-  width: 100%;
-  height: 80px;
-  border: 0;
-  border-radius: 4px;
+#mSafrain #mSound .mood-launch span{margin-left:2px;}
+#mSafrain #mSound .mood-launch:hover{background:#fff;}
+#mSafrain #mSound .mood-display{
+ display:block;min-width:0;flex:1;background:linear-gradient(#f3f5e7,#e1e5ce);
+ border:1px solid #8d9386;border-radius:5px;box-shadow:inset 0 1px 3px #0002;
+ padding:8px 9px;color:#363b33;text-decoration:none;
 }
-
-@media (max-width: 768px) {
-  #mSound {
-    position: sticky;
-    right: auto;
-    bottom: 0;
-    width: calc(100% - 16px);
-    margin: 8px;
-    z-index: 5500;
-  }
-
-  #mSound iframe {
-    width: 100%;
-    height: 80px;
-  }
+#mSafrain #mSound .mood-display-top{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+#mSafrain #mSound .mood-display-top strong{font-size:13px;font-weight:650;}
+#mSafrain #mSound .mood-display-top small{font-size:10px;white-space:nowrap;color:#545c4f;}
+#mSafrain #mSound .mood-display-bottom{display:block;font-size:11px;margin-top:4px;color:#4e5549;}
+#mSafrain #mSound a:focus-visible{outline:2px solid #365e95;outline-offset:3px;}
+@media(max-width:768px){
+ #mSafrain{padding-bottom:calc(88px + env(safe-area-inset-bottom));}
+ #mSafrain #mSound{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:370px;margin-left:auto!important;margin-right:auto!important;}
 }
-
 /* mPathy: shared icon grid, existing artwork retained */
 #mSafrain .desktop-icon.m-diary, #mSafrain .desktop-icon.m-envelope, #mSafrain .desktop-icon.m-pathy {right:3vw; display:flex; flex-direction:column; align-items:center; height:64px; justify-content:flex-end;}
 #mSafrain .desktop-icon.m-diary {top:14vh;}
@@ -789,36 +775,17 @@
 #mSafrain #mpathy-entries > .mpathy-entry:first-child {border-top:0;}
 
 /* Anessa */
-#mSound .mood-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 4px;
+#mSafrain #mSound .mood-visualizer-button{
+ flex:0 0 33px;width:33px;height:33px;display:grid;place-items:center;cursor:pointer;
+ border:1px solid #929697;border-radius:5px;background:linear-gradient(#fafafa,#d1d3d4);
+ color:#41464b;box-shadow:inset 0 1px 1px #fff;
 }
-#mSound .msound-label { margin-bottom: 0; }
-#mood-visualizer-toggle {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 28px;
-  color: #34393b;
-  background: linear-gradient(white, #dedfe0);
-  border: 1px solid #a3a7a9;
-  border-radius: 5px;
-  cursor: pointer;
-}
-#mood-visualizer-toggle svg {
-  width: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-}
-#mood-visualizer-toggle[aria-pressed=true] {
-  background: #105e48;
-  border-color: #009b67;
-  color: #cdffed;
-}
+#mSafrain #mSound .mood-visualizer-button:hover{background:#f5f7fa;}
+#mSafrain #mSound .mood-visualizer-button[aria-pressed="true"]{background:#105b46;color:#d7fff0;border-color:#35b68c;box-shadow:inset 0 1px 2px #064333;}
+#mSafrain #mSound .mood-visualizer-button:focus-visible{outline:2px solid #365e95;outline-offset:3px;}
+#mSafrain #mSound .mood-visualizer-button svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+#mSafrain #mSound .mood-display-top small{font-size:9px;}
+@media(max-width:360px){#mSafrain #mSound .mood-unit{gap:6px;}#mSafrain #mSound .mood-display{padding:5px 6px;}#mSafrain #mSound .mood-display-top small{font-size:8px;}}
 #mood-visualizer {
   position: fixed;
   inset: 0;
@@ -829,7 +796,13 @@
   z-index: 2147483645;
 }
 #mood-visualizer.mood-dragging { cursor: grabbing; }
-#mSafrain.mood-visualizing #mSound { z-index: 2147483646; }
+#mSafrain.mood-visualizing #mSound { z-index: 2147483646 !important; }
 @media (pointer: coarse) {
   #mood-visualizer-toggle { width: 42px; height: 36px; }
 }
+#mSound #beat-sync:not([hidden]) {
+  display:block; width:100%; padding:7px 3px; margin-bottom:6px;
+  color:#163f35; background:#f5f6ef; border:1px solid #929697;
+  border-radius:5px; font-size:12px; cursor:pointer;
+}
+#mSound #beat-sync[aria-pressed=true] { background:#105b46; color:white; }

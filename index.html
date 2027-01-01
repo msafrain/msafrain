@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css" />
 
   <!-- CSS + Blogger Loader -->
-  <link rel="stylesheet" href="desktop.css?v=anessa" />
+  <link rel="stylesheet" href="desktop.css?v=anessa-sc" />
   <script src="desktop.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="mpathy-config.js"></script>
@@ -639,20 +639,13 @@ function loadAllFeeds() {
     <!-- =============== TASKBAR =============== -->
     
   <!-- =============== mSound =============== -->
-  <div id="mSound" aria-label="mSound">
-    <div class="mood-header">
-      <span class="msound-label">mMood</span>
-      <button type="button" id="mood-visualizer-toggle" class="mood-visualizer-button" aria-label="Toggle Anessa visualizer" aria-pressed="false" title="Toggle Anessa visualizer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 4-12 3 4h2"/></svg></button>
-    </div>
-
-    <iframe
-      src="https://open.spotify.com/embed/playlist/5WWJY7DLXyLU7ITyQiCC0W?utm_source=generator"
-      title="mSound Spotify playlist"
-      frameborder="0"
-      allowfullscreen=""
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy">
-    </iframe>
+  <div id="mSound" aria-label="mMood">
+    <button id="beat-sync" type="button" hidden aria-pressed="false">Sync beat · Share SoundCloud tab with audio</button>
+  <div class="mood-unit">
+<a class="mood-launch" href="https://soundcloud.com/user-560095829-567171186/sets/mmood" target="_blank" rel="noopener noreferrer" aria-label="Open mMood playlist on SoundCloud" title="Open mMood on SoundCloud"><span aria-hidden="true">▶</span></a>
+<a class="mood-display" href="https://soundcloud.com/user-560095829-567171186/sets/mmood" target="_blank" rel="noopener noreferrer"><span class="mood-display-top"><strong>mMood</strong><small>SoundCloud ↗</small></span><span class="mood-display-bottom">Open playlist</span></a>
+<button type="button" id="mood-visualizer-toggle" class="mood-visualizer-button" aria-label="Toggle visualizer" aria-pressed="false" title="Toggle visualizer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 4-12 3 4h2"/></svg></button>
+  </div>
   </div>
 
 <canvas hidden aria-hidden="true" id="mood-visualizer"></canvas>
@@ -662,6 +655,6 @@ function loadAllFeeds() {
 
 </div> <!-- closes #mSafrain -->
 
-<script src="anessa.js"></script>
+<script src="anessa.js?v=sync"></script>
 </body>
 </html>

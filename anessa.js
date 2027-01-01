@@ -241,12 +241,83 @@ function draw(){
  ctx.shadowBlur=0;
  ctx.restore();
 }
+const sync=document.getElementById('beat-sync');
+const promptText=sync.textContent;
+const supported=!!(navigator.mediaDevices?.getDisplayMedia && window.AudioContext);
+let session=null, requestId=0;
+function stopSync(message=promptText){
+ requestId++;
+ if(session){
+  session.stream?.getTracks().forEach(track=>track.stop());
+  session.context.close().catch(()=>{});
+  session=null;
+ }
+ sync.disabled=false;
+ sync.textContent=message;
+ sync.setAttribute('aria-pressed','false');
+}
+sync.addEventListener('click',async e=>{
+ e.stopPropagation();
+ if(session){stopSync();return;}
+ const id=++requestId;
+ sync.disabled=true;
+ try{
+  const context=new AudioContext();
+  session={context};
+  const stream=await navigator.mediaDevices.getDisplayMedia({
+   video:true,audio:{suppressLocalAudioPlayback:false},
+   selfBrowserSurface:'exclude',systemAudio:'exclude'
+  });
+  if(id!==requestId){stream.getTracks().forEach(track=>track.stop());return;}
+  session.stream=stream;
+  const audio=stream.getAudioTracks()[0];
+  const surface=stream.getVideoTracks()[0]?.getSettings().displaySurface;
+  stream.getVideoTracks().forEach(track=>track.stop());
+  if(!audio || (surface && surface!=='browser')){
+   stopSync('Retry · Choose a browser tab and share tab audio');return;
+  }
+  audio.onended=()=>{if(id===requestId)stopSync()};
+  await context.resume();
+  if(id!==requestId)return;
+  const source=context.createMediaStreamSource(stream);
+  const analyser=context.createAnalyser();
+  analyser.fftSize=2048;
+  analyser.smoothingTimeConstant=.25;
+  source.connect(analyser);
+  Object.assign(session,{source,analyser,bins:new Uint8Array(analyser.frequencyBinCount),
+   floor:.1,previousBass:0,lastHit:-Infinity});
+  sync.disabled=false;
+  sync.textContent='Tab audio connected · Stop sync';
+  sync.setAttribute('aria-pressed','true');
+ }catch(err){
+  if(id===requestId)stopSync(err.name==='NotAllowedError'?promptText:'Audio unavailable · Retry sync');
+ }
+});
+function sampleBass(s,t,dt){
+ s.analyser.getByteFrequencyData(s.bins);
+ const limit=Math.ceil(180*s.analyser.fftSize/s.context.sampleRate);
+ let bass=0;
+ for(let i=1;i<limit;i++)bass+=s.bins[i]/255;
+ bass/=limit-1;
+ const rise=bass-s.previousBass;
+ if(bass>.09 && bass>s.floor*1.12 && rise>.025 && t-s.lastHit>210){
+  beat=gentle.matches ? .08:Math.min(1,.48+rise*3);
+  s.lastHit=t;
+ }
+ s.previousBass=bass;
+ s.floor+=(bass-s.floor)*(1-Math.exp(-dt*3));
+ return bass;
+}
+
 function update(t){
  if(!active)return;
  let dt=Math.min(.045,Math.max(0,(t-previous)/1000));previous=t;
+ let target=session?.analyser?sampleBass(session,t,dt):null;
  if(gentle.matches) dt*=.16;
- const target=.14+.08*Math.sin(clock*2.6);
- if(Math.floor(clock*1.85)!==Math.floor((clock+dt)*1.85))beat=gentle.matches?.08:.53;
+ if(target===null){
+ target=.14+.08*Math.sin(clock*2.6);
+ if(Math.floor(clock*1.85)!==Math.floor((clock+dt)*1.85))beat=gentle.matches ? .08:.53;
+ }
  energy+=(target-energy)*.15;beat*=Math.pow(.025,dt);clock+=dt;
  // Smooth acceleration and damped spring response. Near and far mesh retain the same world speed.
  driveSpeed+=(57+energy*44+beat*34-driveSpeed)*(1-Math.exp(-dt*3.2));
@@ -265,6 +336,8 @@ function update(t){
  draw();raf=requestAnimationFrame(update);
 }
 function toggle(val){
+ sync.hidden=!val||!supported;
+ if(!val)stopSync();
  active=val;canvas.hidden=!val;root.classList.toggle('mood-visualizing',val);btn.setAttribute('aria-pressed',String(val));
  if(val){window.addEventListener('resize',resize);resize();previous=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(update)}
  else{cancelAnimationFrame(raf);fingers.clear();resetGestureReference();canvas.classList.remove('mood-dragging');window.removeEventListener('resize',resize);rotation=0;canvas.width=canvas.height=1;}
