@@ -10,69 +10,65 @@
       if (!$("#mSafrain").length) return;
 
       var i = 0,
+        minimizedWidth = [],
+        minimizedHeight = [],
+        windowTopPos = [],
+        windowLeftPos = [],
         keyToId = {}; // map from string window key -> numeric ID
 
-      const mobile = matchMedia("(max-width: 768px)");
-      const $bar = $(".openWindowButtons");
-      const $menus = $(".top-dropdown");
-
-      function markNavigation() {
-        const key = $(".window.activeWindow").attr("data-window-id");
-        const menu = $menus.filter(".open").attr("id") ||
-          $menus.find("button").filter((_, b) => b.dataset.windowId === key).parent().attr("id");
-        $bar.find("button").each(function () {
-          $(this).toggleClass("menu-active", menu ? this.dataset.menuId === menu :
-            !!key && this.dataset.windowId === (key?.endsWith("-archive") ? "marchives" : key));
-        });
-      }
-
-      function dismissMenus() {
-        $menus.removeClass("open");
-        $bar.find(".topMenuButton").attr("aria-expanded", "false");
-        markNavigation();
-      }
-
-      function fitWindow(el) {
-        if (mobile.matches || el.classList.contains("fullSizeWindow") || !el.offsetWidth) return;
-        el.style.left = Math.max(0, Math.min(el.offsetLeft, innerWidth - el.offsetWidth)) + "px";
-        el.style.top = Math.max(27, Math.min(el.offsetTop, innerHeight - el.offsetHeight - 40)) + "px";
-      }
-
-      function focusNext() {
-        const next = $(".window:visible").get().sort((a,b) => b.style.zIndex - a.style.zIndex)[0];
-        $(".activeWindow").removeClass("activeWindow");
-        if (next) makeWindowActive(next.dataset.id);
-        else markNavigation();
+      function adjustFullScreenSize() {
+        $("#mSafrain .fullSizeWindow .wincontent")
+          .css("width", window.innerWidth - 32)
+          .css("height", window.innerHeight - 98);
       }
 
       function makeWindowActive(thisid) {
-        dismissMenus();
+        $(".top-dropdown").removeClass("open");
         
         if (typeof thisid === "undefined" || thisid === null) return;
 
-        $(".window:visible").get().sort((a,b) => a.style.zIndex - b.style.zIndex)
-          .forEach((el, index) => el.style.zIndex = 900 + index);
+        $("#mSafrain .window").each(function () {
+          $(this).css(
+            "z-index",
+            parseInt($(this).css("z-index") || 0, 10) - 1
+          );
+        });
         $("#window" + thisid).css("z-index", 1000);
         $("#mSafrain .window").removeClass("activeWindow");
         $("#window" + thisid).addClass("activeWindow");
         $("#mSafrain .taskbarPanel").removeClass("activeTab");
         $("#minimPanel" + thisid).addClass("activeTab");
-        markNavigation();
       }
 
       function minimizeWindow(id) {
         if (typeof id === "undefined" || id === null) return;
 
-        $("#window" + id).addClass("minimizedWindow");
-        $("#minimPanel" + id).addClass("minimizedTab").removeClass("activeTab");
-        focusNext();
+        windowTopPos[id] = $("#window" + id).css("top");
+        windowLeftPos[id] = $("#window" + id).css("left");
+
+        $("#window" + id).animate(
+          { top: 800, left: 0 },
+          200,
+          function () {
+            $("#window" + id).addClass("minimizedWindow");
+            $("#minimPanel" + id)
+              .addClass("minimizedTab")
+              .removeClass("activeTab");
+          }
+        );
       }
 
       function openMinimized(id) {
+        if (typeof id === "undefined" || id === null) return;
+
         $("#window" + id).removeClass("minimizedWindow");
         $("#minimPanel" + id).removeClass("minimizedTab");
         makeWindowActive(id);
-        fitWindow(document.getElementById("window" + id));
+
+        $("#window" + id).animate(
+          { top: windowTopPos[id], left: windowLeftPos[id] },
+          200
+        );
       }
 
       // GA4: record which desktop window a visitor opens.
@@ -98,13 +94,12 @@
 
         $("#minimPanel" + id).removeClass("closed");
 
-        fitWindow(document.getElementById("window" + id));
         // Mobile: scroll to window
         if (window.innerWidth <= 768) {
           var $target = $("#window" + id);
           if ($target.length) {
-            $("html, body").stop(true).animate(
-              { scrollTop: $target.offset().top - 52 },
+            $("html, body").animate(
+              { scrollTop: $target.offset().top - 80 },
               300
             );
           }
@@ -143,20 +138,26 @@
         if (typeof id === "undefined" || id === null) return;
 
         $("#window" + id).addClass("closed");
-        $("#minimPanel" + id).addClass("closed").removeClass("activeTab");
-        focusNext();
+        $("#minimPanel" + id).addClass("closed");
       }
 
       function setupInteractions() {
-        const wins = $("#mSafrain .window");
-        wins.filter(".ui-draggable").draggable("destroy");
-        wins.filter(".ui-resizable").resizable("destroy");
-        if (!mobile.matches) {
-          wins.resizable({ minWidth: 300, minHeight: 140, stop() { fitWindow(this); } });
-          wins.draggable({ handle: ".windowHeader", stop() { fitWindow(this); } });
+        var isMobile = window.innerWidth <= 768;
+
+        try {
+          $("#mSafrain .window").draggable("destroy");
+        } catch (e) {}
+        try {
+          $("#mSafrain .wincontent").resizable("destroy");
+        } catch (e) {}
+
+        if (!isMobile) {
+          $("#mSafrain .wincontent").resizable();
+          $("#mSafrain .window").draggable({ cancel: ".wincontent" });
         }
       }
 
+      /// INITIALISE WINDOWS
 $("#mSafrain .window").each(function () {
   var $win = $(this);
   var key = ($win.attr("data-window-id") || ("window-" + i)).toString().trim();
@@ -168,8 +169,8 @@ $("#mSafrain .window").each(function () {
 
   // preset base positions for main windows
   var presetPositions = {
-    bysafrain: { top: 160, left: 80 },
-    recent:    { top: 210, left: 580 },
+    bysafrain: { top: 160, left: 60 },
+    recent:    { top: 210, left: 380 },
     mthoughts: { top: 140, left: 700 }
   };
 
@@ -183,20 +184,34 @@ $("#mSafrain .window").each(function () {
     baseLeft = parseInt($win.css("left"), 10) || 140;
   }
 
-  $win.css({ top: baseTop, left: baseLeft });
+  // small random jitter for messy aesthetic (BUT no tilt)
+  var randTop  = baseTop  + Math.floor(Math.random() * 40) - 20;
+  var randLeft = baseLeft + Math.floor(Math.random() * 60) - 30;
+
+  $win.css({
+    top: randTop + "px",
+    left: randLeft + "px",
+    transform: "none"          // make sure there is ZERO rotation
+  });
+
   $win.css("z-index", 1000);
   $win.attr("data-id", i);
+
+  minimizedWidth[i]  = $win.width();
+  minimizedHeight[i] = $win.height();
+  windowTopPos[i]    = $win.css("top");
+  windowLeftPos[i]   = $win.css("left");
 
   if (key) { keyToId[key] = i; }
 
   $("#taskbar").append(
-    '<button class="taskbarPanel" id="minimPanel' +
+    '<div class="taskbarPanel" id="minimPanel' +
       i +
       '" data-id="' +
       i +
       '">' +
       title +
-      "</button>"
+      "</div>"
   );
 
   if ($win.hasClass("closed")) {
@@ -207,21 +222,23 @@ $("#mSafrain .window").each(function () {
   i++;
 });
 
-      setupInteractions();
-      mobile.addEventListener("change", setupInteractions);
-      function fitAll() {
-        $(".window:visible").each(function () { fitWindow(this); });
-        dismissMenus();
-      }
-      $(window).on("resize", fitAll);
-      fitAll();
-      makeWindowActive(keyToId.bysafrain);
-      $(window).on("scroll", function () {
-        if (!mobile.matches || $menus.is(".open")) return;
-        const current = $(".window:visible").get().find(el => el.getBoundingClientRect().bottom > 80);
-        if (current && !current.classList.contains("activeWindow")) makeWindowActive(current.dataset.id);
-      });
+// Ensure all windows start correctly
+var defaultKey = "bysafrain";
+var defaultId = keyToId[defaultKey];
 
+if (typeof defaultId === "undefined") {
+  // fallback: take first non-closed window
+  for (var k in keyToId) {
+    if (!$("#window" + keyToId[k]).hasClass("closed")) {
+      defaultId = keyToId[k];
+      break;
+    }
+  }
+}
+
+setupInteractions();
+adjustFullScreenSize();
+      
       // EVENTS
       $("#mSafrain").on("mousedown", ".window", function () {
         makeWindowActive($(this).attr("data-id"));
@@ -239,15 +256,26 @@ $("#mSafrain .window").each(function () {
 
       $("#mSafrain").on("click", ".winmaximize", function () {
         var win = $(this).closest(".window");
-        win.toggleClass("fullSizeWindow");
-        fitWindow(win[0]);
+        var wid = win.attr("data-id");
+        if (win.hasClass("fullSizeWindow")) {
+          win.removeClass("fullSizeWindow");
+          win
+            .find(".wincontent")
+            .height(minimizedHeight[wid])
+            .width(minimizedWidth[wid]);
+        } else {
+          win.addClass("fullSizeWindow");
+          minimizedHeight[wid] = win.find(".wincontent").height();
+          minimizedWidth[wid] = win.find(".wincontent").width();
+          adjustFullScreenSize();
+        }
       });
 
       // Taskbar click
       $("#mSafrain").on("click", ".taskbarPanel", function () {
         var id = $(this).attr("data-id");
 
-        if (mobile.matches || $(this).hasClass("closed")) {
+        if ($(this).hasClass("closed")) {
           openWindow(id);
         } else if ($(this).hasClass("activeTab")) {
           minimizeWindow(id);
@@ -259,7 +287,7 @@ $("#mSafrain .window").each(function () {
       });
 
             // Launchbar buttons (top buttons)
-      $(document).on("click", ".openWindow, .by-category", function () {
+      $(document).on("click", ".openWindow", function () {
         var key = $(this).attr("data-window-id");
         openWindowByKey(key);
       });
@@ -326,12 +354,7 @@ $("#mSafrain .window").each(function () {
         }
       });
 
-      $(".desktop-icon:not(.m-pathy), #mArchivesList li").attr({role:"button", tabindex:0}).on("keydown", function(e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          this.click();
-        }
-      });
+      // Desktop icons (mEnvelope etc.)
       $(document).on("click", ".desktop-icon", function () {
         var key = $(this).attr("data-window-id");
         openWindowByKey(key);
@@ -356,61 +379,36 @@ $("#mSafrain .window").each(function () {
       /* ============================
        * TOP MENU DROPDOWNS (mMind / mBody)
        * ============================ */
-      $bar.find(".topMenuButton").each(function () {
-        const menu = document.getElementById(this.dataset.menuId);
-        this.setAttribute("aria-controls", menu.id);
-        this.addEventListener("click", e => {
-          e.stopPropagation();
-          const opening = !menu.classList.contains("open");
-          dismissMenus();
-          if (!opening) return;
-          menu.classList.add("open");
-          menu.style.left = Math.max(0, Math.min(this.getBoundingClientRect().left,
-            innerWidth - menu.offsetWidth)) + "px";
-          this.setAttribute("aria-expanded", "true");
-          markNavigation();
-          if (!e.detail) menu.querySelector("button").focus();
-        });
-      });
-      $(document).on("click", dismissMenus).on("keydown", e => {
-        const menu = document.querySelector(".top-dropdown.open");
-        if (!menu) return;
-        if (e.key === "Escape") {
-          dismissMenus();
-          $bar.find('[aria-controls="' + menu.id + '"]').trigger("focus");
-        } else if (["ArrowDown","ArrowUp"].includes(e.key)) {
-          e.preventDefault();
-          const items = Array.from(menu.querySelectorAll("button"));
-          const index = items.indexOf(document.activeElement);
-          items[(index + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
-        }
-      });
-      $bar.on("scroll", dismissMenus);
+            $(document).on("click", ".topMenuButton", function (e) {
+        e.stopPropagation();
 
-      function italicise(node) {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          if (!node.matches("script, style, textarea, input, .m-prefix, [contenteditable]"))
-            Array.from(node.childNodes).forEach(italicise);
-          return;
+        var menuId = $(this).attr("data-menu-id");
+        if (!menuId) return;
+
+        var $btn  = $(this);
+        var $menu = $("#" + menuId);
+        if (!$menu.length) return;
+
+        // Position dropdown horizontally under the clicked button
+        var btnOffset = $btn.offset();
+        var left = btnOffset.left - $(window).scrollLeft(); // viewport-based
+
+        $menu.css({ left: left + "px" });
+
+        if ($menu.hasClass("open")) {
+          $menu.removeClass("open");
+        } else {
+          $(".top-dropdown").removeClass("open");
+          $menu.addClass("open");
         }
-        if (node.nodeType !== Node.TEXT_NODE || !/\bm(?=[A-Z])/.test(node.data) ||
-            node.parentElement?.closest("textarea, script, style, [contenteditable], .m-prefix")) return;
-        const pieces = node.data.split(/\bm(?=[A-Z])/);
-        const fragment = document.createDocumentFragment();
-        fragment.append(pieces.shift());
-        for (const part of pieces) {
-          const prefix = document.createElement("i");
-          prefix.className = "m-prefix";
-          prefix.textContent = "m";
-          fragment.append(prefix, part);
-        }
-        node.replaceWith(fragment);
-      }
-      const root = document.getElementById("mSafrain");
-      italicise(root);
-      new MutationObserver(records => records.forEach(record => {
-        record.addedNodes.forEach(italicise);
-      })).observe(root, { childList: true, subtree: true });
+      });
+
+        $(document).on("click", ".top-dropdown", function (e) {
+          e.stopPropagation();
+        });
+        $(document).on("click", function () {
+          $(".top-dropdown").removeClass("open");
+        });
 
      // Initial Blogger feed loads
 // (loads the main “recent posts” panels immediately)
