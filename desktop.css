@@ -967,3 +967,17 @@ html,body,#mSafrain {background:#fff;}
 #mSafrain #mSound button {cursor:pointer;text-align:left;}
 #mSafrain #mood-player {display:block;width:100%;height:min(300px, 100dvh - 150px);border:0;margin-bottom:8px;}
 #mSafrain #mood-player[inert] {position:absolute;visibility:hidden;pointer-events:none;bottom:100%;left:10px;width:calc(100% - 20px)!important;}
+#mSafrain #mSound .mood-display-bottom {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mSafrain .mood-display small::after {content:" ▴";}
+#mSafrain .mood-display[aria-expanded="true"] small::after {content:" ▾";}
+@media (max-width:768px) {
+  #mSafrain #mSound {padding:4px 6px;max-width:320px;}
+  #mSafrain #mSound .mood-unit {gap:6px;}
+  #mSafrain #mSound .mood-display {padding:5px 8px;min-height:44px;}
+  #mSafrain #mSound .mood-display-bottom {margin-top:2px;}
+  #mSafrain #mood-player {height:min(166px, 45dvh);margin-bottom:4px;}
+}

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css" />
 
   <!-- CSS + Blogger Loader -->
-  <link rel="stylesheet" href="desktop.css" />
+  <link rel="stylesheet" href="desktop.css?v=mmood-2" />
   <script src="desktop.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="mpathy-config.js"></script>
@@ -705,13 +705,13 @@ function loadAllFeeds() {
     
   <!-- =============== mSound =============== -->
   <div id="mSound" role="group" aria-label="mMood SoundCloud player">
-    <iframe id="mood-player" title="mMood playlist" inert allow="autoplay; encrypted-media"
+    <iframe id="mood-player" title="mMood playlist" style="position:absolute;visibility:hidden" inert allow="autoplay; encrypted-media"
       src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fplaylists%2F2354834667&amp;auto_play=false&amp;visual=false&amp;show_comments=false"></iframe>
     <div class="mood-unit">
       <button class="mood-launch" aria-label="Play mMood"><span aria-hidden="true">▶</span></button>
       <button class="mood-display" aria-expanded="false" aria-controls="mood-player">
         <span class="mood-display-top"><strong>mMood</strong><small>SoundCloud</small></span>
-        <span class="mood-display-bottom">Show playlist</span>
+        <span class="mood-display-bottom" aria-live="polite">Show playlist</span>
       </button>
     </div>
   </div>
@@ -723,10 +723,27 @@ function loadAllFeeds() {
       const label = display.querySelector(".mood-display-bottom");
       let widget, ready = false, playing = false, pending = false, timer;
 
+      let track = "";
+      function renderDisplay() {
+        const action = frame.inert ? "Show playlist" : "Hide playlist";
+        label.textContent = track || action;
+        display.title = track ? track + " · " + action : action;
+        display.setAttribute("aria-label", display.title);
+      }
+
+      function refreshTrack() {
+        widget.getCurrentSound(sound => {
+          track = sound?.title || "";
+          renderDisplay();
+        });
+      }
+
       function expand(open) {
+        frame.style.visibility = open ? "visible" : "hidden";
+        frame.style.position = open ? "static" : "absolute";
         frame.inert = !open;
         display.setAttribute("aria-expanded", String(open));
-        label.textContent = open ? "Hide playlist" : "Show playlist";
+        renderDisplay();
       }
 
       function update(active) {
@@ -739,10 +756,10 @@ function loadAllFeeds() {
 
       function fallback() {
         update(false);
-        expand(true);
-        label.textContent = "Use SoundCloud controls above";
+        label.textContent = "Tap here for SoundCloud controls";
       }
 
+      renderDisplay();
       display.onclick = () => expand(frame.inert);
       button.onclick = () => {
         if (playing) return widget.pause();
@@ -762,7 +779,7 @@ function loadAllFeeds() {
           ready = true;
           if (pending) widget.play();
         });
-        widget.bind(events.PLAY, () => update(true));
+        widget.bind(events.PLAY, () => { update(true); refreshTrack(); });
         widget.bind(events.PAUSE, () => update(false));
         widget.bind(events.FINISH, () => update(false));
         widget.bind(events.ERROR, () => { if (pending || playing) fallback(); });
