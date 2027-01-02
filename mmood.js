@@ -9,7 +9,7 @@
   const prev = byId('prev'), next = byId('next');
   const state = window.mMood = {
     playing:false, trackId:null, positionMs:0, durationMs:0, revision:0,
-    mode:'Ambient mode', bass:0, onset:0, energy:0, sample
+    mode:'Simulated beat · Tap to match', bass:0, onset:0, energy:0, sample
   };
   let widget, ready=false, busy=false, timer, title='', index=-1, count=0;
   let manifest={}, envelope=null, stamp=0, generation=0, stalled=false;
@@ -25,14 +25,39 @@
       Number.isFinite(interval) && interval >= 1 && interval <= 250 &&
       valid(e.bass) && e.bass.length >= 2 && Math.abs(e.bass.length*interval-e.durationMs)<=interval &&
       (e.onset === undefined || (valid(e.onset) && e.onset.length===e.bass.length)) ? e : null;
-    state.mode = envelope ? 'Bass sync' : 'Ambient mode';
-    mode.textContent = state.mode;
+    if (tempoTrack !== state.trackId) {
+      tempoTrack=state.trackId;
+      tapped=false;
+      taps=[];
+      period=1000/1.85;
+      anchor=0;
+    }
+    state.mode = envelope ? 'Bass sync' : 'Simulated beat · Tap to match';
+    mode.textContent = !envelope && tapped ? tempoLabel() : state.mode;
     state.revision++;
   }
   fetch('bass.json').then(r => r.ok ? r.json() : {}).then(data => {
     manifest=data;
     selectEnvelope();
   }).catch(() => {}); // No manifest means autonomous motion.
+
+  // Anchor manual tempo to playback time so it survives pauses and seeks.
+  let tapped=false, taps=[], period=1000/1.85, anchor=0, tempoTrack;
+  const tempoLabel=()=> "Tapped tempo · "+Math.round(60000/period)+" BPM";
+  state.tap = () => {
+    if (envelope || !state.playing || stalled) return;
+    const now=performance.now();
+    const gap=now-taps[taps.length-1];
+    if (gap<240) return;
+    if (gap>1300) taps=[];
+    taps.push(now);
+    if (taps.length>5) taps.shift();
+    if (taps.length<2) return;
+    period=(now-taps[0])/(taps.length-1);
+    anchor=state.positionMs+Math.max(0,now-stamp);
+    tapped=true;
+    mode.textContent=tempoLabel();
+  };
 
   function sample(now) {
     const elapsed = Math.max(0,now-stamp);
@@ -47,7 +72,13 @@
       state.bass=value(envelope.bass);
       state.onset=envelope.onset ? value(envelope.onset) : 0;
     }
-    state.energy = driving ? (envelope ? state.bass**1.5 : .16) : 0;
+    // This pulse is separate from measured bass and onset data.
+    state.pulse=0;
+    if (driving && !envelope) {
+      const phase=((state.positionMs+elapsed-anchor)%period+period)%period;
+      state.pulse=Math.exp(-phase/80);
+    }
+    state.energy = driving ? (envelope ? state.bass**1.5 : .57) : 0;
     return state;
   }
 
@@ -69,10 +100,17 @@
     render();
   }
   display.onclick=()=>expand(frame.inert);
+  // A hidden SoundCloud frame can take focus after a transport command.
+  function restoreFocus() {
+    if (frame.inert && document.activeElement === frame) play.focus({preventScroll:true});
+  }
+  window.addEventListener("blur", () => setTimeout(restoreFocus, 0));
   function settle(playing) {
+    restoreFocus();
     clearTimeout(timer);
     busy=false;
     state.playing=playing;
+    taps=[];
     state.revision++;
     stamp=performance.now();
     state.bass=state.onset=state.energy=0;

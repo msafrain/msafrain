@@ -1014,10 +1014,10 @@ html,body,#mSafrain {background:#fff;}
   background:linear-gradient(white,#dcdfdf);transform:scale(.83);
 }
 #mSafrain .transport button:disabled {opacity:.45;}
-#mSafrain #mood-visualizer {background:#000;}
+#mSafrain #mood-visualizer {background:transparent;}
 #mSafrain #mood-mode {
-  position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:6150;
-  color:#9bbab0;font-size:11px;pointer-events:none;
+  position:absolute;bottom:calc(100% + 3px);right:0;padding:2px 6px;background:#fffffff2;border-radius:4px;
+  color:#07573f;text-shadow:0 0 4px white;font-size:11px;pointer-events:none;
 }
 @media(max-width:768px) {
   #mSafrain #running button {font-size:10px;}

@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css" />
 
   <!-- CSS + Blogger Loader -->
-  <link rel="stylesheet" href="desktop.css?v=v14" />
-  <script src="desktop.js?v=14"></script>
+  <link rel="stylesheet" href="desktop.css?v=15" />
+  <script src="desktop.js?v=15"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="mpathy-config.js"></script>
   <script defer src="mpathy.js"></script>
@@ -704,11 +704,11 @@ function loadAllFeeds() {
     
     <!-- =============== TASKBAR =============== -->
     
-  <span id="mood-mode" hidden>Ambient mode</span>
   <canvas id="mood-visualizer" hidden aria-label="Emerald wireframe highway visualizer: the black wireframe of Anessa, a 1971 Volkswagen Beetle, driving toward a semicircular sun"></canvas>
-  <script defer src="anessa.js?v=14"></script>
+  <script defer src="anessa.js?v=15"></script>
   <!-- =============== mSound =============== -->
   <div id="mSound" role="group" aria-label="mMood SoundCloud player">
+    <span id="mood-mode" hidden>Simulated beat · Tap to match</span>
     <iframe id="mood-player" title="mMood playlist" style="position:absolute;visibility:hidden" inert allow="autoplay; encrypted-media"
       src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fplaylists%2F2354834667&amp;auto_play=false&amp;visual=false&amp;show_comments=false"></iframe>
     <div class="mood-unit">
@@ -724,7 +724,7 @@ function loadAllFeeds() {
       <button type="button" id="mood-visualizer-toggle" class="mood-visualizer-button" aria-label="Toggle Anessa visualizer" aria-pressed="false" title="Toggle Anessa visualizer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 4-12 3 4h2"/></svg></button>
     </div>
   </div>
-  <script defer src="mmood.js?v=14"></script>
+  <script defer src="mmood.js?v=15"></script>
 
   </div> <!-- closes .desktop-root -->
 

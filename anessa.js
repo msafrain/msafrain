@@ -70,7 +70,7 @@ function draw(){
      }
     }
     const laggedBeat=historyAt(beatHistory,clock-Math.max(0,(118-z)*.0035),{value:0}).value;
-    const opacity=Math.min(.76,.14+9/z+laggedBeat*.075),color='rgba(0,155,103,'+opacity+')',diag='rgba(17,192,127,'+(opacity*.86)+')';
+    const opacity=Math.min(.76,.14+9/z+laggedBeat*.24),color='rgba(0,155,103,'+opacity+')',diag='rgba(17,192,127,'+(opacity*.86)+')';
     line(...a,...b,color,1.05);line(...a,...d,color,1.05);line(...a,...c,diag,.8);line(...b,...c,color,.85);
    }
   }
@@ -92,7 +92,7 @@ function draw(){
    }
   }
   const wave=historyAt(beatHistory,clock-Math.max(0,(118-z)*.0035),{value:0}).value;
-  line(...project(-roadHalf,z),...project(roadHalf,z),'rgba(0,157,110,'+Math.min(.76,.1+4.8/z+wave*.65)+')',(z<18?1.65:1)+wave*2);
+  line(...project(-roadHalf,z),...project(roadHalf,z),'rgba(0,157,110,'+Math.min(.76,.1+4.8/z+wave*.65)+')',(z<18?1.65:1)+wave*3.6);
   for(let s of [-1,1]){
    let p=project(s*roadHalf,z);ctx.strokeStyle='rgba(0,151,100,.65)';ctx.lineWidth=1;ctx.strokeRect(p[0]-1,p[1]-1,2,2);
    if(z<38){
@@ -150,10 +150,10 @@ function draw(){
   // Diffuse green halo, brighter emerald filament, then narrow mint-white core.
   ctx.strokeStyle='rgba(0,235,157,'+(alpha*.12)+')';ctx.lineWidth=10+strength*7;ctx.stroke();
   ctx.strokeStyle='rgba(0,228,148,'+(alpha*.24)+')';ctx.lineWidth=5.5+strength*3;ctx.stroke();
-  ctx.shadowColor='#09f7ac';ctx.shadowBlur=6+strength*6;ctx.strokeStyle='rgba(0,161,104,'+(alpha*.83)+')';ctx.lineWidth=2.3+strength*.9;ctx.stroke();
+  ctx.shadowColor='#09f7ac';ctx.shadowBlur=6+strength*12;ctx.strokeStyle='rgba(0,161,104,'+(alpha*.83)+')';ctx.lineWidth=2.3+strength*.9;ctx.stroke();
   ctx.shadowBlur=2;ctx.strokeStyle='rgba(137,255,213,'+(alpha*.9)+')';ctx.lineWidth=.85;ctx.stroke();ctx.restore();
  }
- const electricStrength=.30+beat*.48+tailPulse*.17;
+ const electricStrength=.26+beat*.94+tailPulse*.25;
  for(const side of [-1,1]){
   // Arc starts beside the upper fender and extends down and out along the wake.
   const points=[];
@@ -163,12 +163,12 @@ function draw(){
    const j=lightningNoise(i,side,0)*(7+f*22)*(.7+electricStrength);
    points.push([cx+p.x+side*(width+j),544+p.y-16+f*(135+driveSpeed*.85)+lightningNoise(i+40,side,0)*8]);
   }
-  electricPath(points,.54+electricStrength*.2,electricStrength);
+  electricPath(points,.45+electricStrength*.41,electricStrength);
   // Secondary fork, weaker and shorter, grows a beat after its main branch.
   const late=historyAt(beatHistory,clock-.12,{value:0}).value;
-  const forkStart=5,basePt=points[forkStart],fork=[basePt];
+  const forkStart=3,basePt=points[forkStart],fork=[basePt];
   for(let k=1;k<=5;k++)fork.push([basePt[0]+side*(k*11+lightningNoise(k+20,side,1)*12),basePt[1]+k*12+lightningNoise(k+50,side,1)*10]);
-  electricPath(fork,.21+late*.27,.15+late*.4);
+  electricPath(fork,.18+late*.63,.15+late*.84);
  }
  // Tail-light and air-wake paths are built from real past chassis positions.
  // Their length increases with actual smoothed speed; they fade away instead of duplicating the full car.
@@ -188,9 +188,9 @@ function draw(){
   }
  }
  ctx.save();ctx.translate(carX,carY);ctx.rotate(pose.roll);ctx.scale(1+beat*.006,1+beat*.006);
- const red='rgba(8,12,15,.96)',redDetail='rgba(151,172,172,.88)',redFine='rgba(168,188,190,.70)',lamp='rgba(240,20,42,'+(.78+pose.pulse*.19)+')';
+ const red='rgba(8,12,15,.96)',redDetail='rgba(30,39,43,.88)',redFine='rgba(67,78,83,.70)',lamp='rgba(240,20,42,'+(.78+pose.pulse*.19)+')';
  ctx.shadowColor='rgba(20,32,34,.36)';ctx.shadowBlur=1.8;
- function contour(fn,color=red,width=1.6){ctx.beginPath();fn(ctx);if(color===red){ctx.strokeStyle="rgba(186,207,203,.82)";ctx.lineWidth=width+1.7;ctx.stroke()}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+ function contour(fn,color=red,width=1.6){ctx.beginPath();fn(ctx);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
  // Tall rounded cabin, rear roof seam and characteristic rear window.
  contour(c=>{c.moveTo(-72,5);c.bezierCurveTo(-78,-17,-79,-51,-66,-76);c.bezierCurveTo(-55,-101,-30,-109,0,-109);c.bezierCurveTo(30,-109,55,-101,66,-76);c.bezierCurveTo(79,-51,78,-17,72,5)},red,2.4);
  contour(c=>{c.moveTo(-69,-27);c.bezierCurveTo(-68,-54,-64,-78,-48,-89);c.quadraticCurveTo(0,-105,48,-89);c.bezierCurveTo(64,-78,68,-54,69,-27)},redFine,1.15);
@@ -222,7 +222,7 @@ function draw(){
   contour(c=>{c.moveTo(76,61);c.lineTo(76,75);c.quadraticCurveTo(91,81,103,75);c.lineTo(105,60)},red,1.6);
   // Visible tire grooves move as the wheels rotate.
   for(let j=0;j<4;j++){const yy=62+((j*4+distance*3.4)%14);line(84,yy,96,yy+1,redFine,.72)}
-  ctx.save();ctx.shadowColor='#ff2847';ctx.shadowBlur=5+pose.pulse*7;
+  ctx.save();ctx.shadowColor='#ff2847';ctx.shadowBlur=5+pose.pulse*20;
   contour(c=>{c.ellipse(82,24,9,13,-.09,0,Math.PI*2)},lamp,2);
   contour(c=>{c.ellipse(82,24,6.4,10,-.09,0,Math.PI*2)},'rgba(250,61,73,.76)',1.1);
   line(76,24,88,24,'rgba(252,62,73,.78)',.9);ctx.restore();
@@ -251,20 +251,20 @@ function update(t){
  const strength=reduced.matches ? .14 : 1;
  const target=audio.energy*strength;
  energy+=(target-energy)*(1-Math.exp(-dt/(target > energy ? .035 : .28)));
- const impulse=Math.max(audio.bass**1.5,audio.onset)*strength;
- beat+=(impulse-beat)*(1-Math.exp(-dt/(impulse > beat ? .02 : .22)));
+ const impulse=Math.min(1,Math.max(audio.bass**1.35,audio.onset,audio.pulse || 0)*1.5)*strength;
+ beat+=(impulse-beat)*(1-Math.exp(-dt/(impulse > beat ? .016 : .15)));
  if(reduced.matches) dt*=.2;
  clock+=dt;
  // Smooth acceleration and damped spring response. Near and far mesh retain the same world speed.
- driveSpeed+=(12+energy*72+beat*32-driveSpeed)*(1-Math.exp(-dt*3.2));
+ driveSpeed+=(16+energy*84+beat*52-driveSpeed)*(1-Math.exp(-dt*6));
  distance+=dt*driveSpeed;
  const tx=8*Math.sin(clock*.78)+2.5*Math.sin(clock*1.38+.6);
- const ty=1.6*Math.sin(distance*.43)+.8*Math.sin(distance*.83)-beat*5;
+ const ty=1.6*Math.sin(distance*.43)+.8*Math.sin(distance*.83)-beat*7;
  const tr=.012*Math.sin(clock*.78-1)+.008*Math.sin(distance*.44);
  bodyVX+=(tx-bodyX)*dt*46;bodyVX*=Math.exp(-dt*8);bodyX+=bodyVX*dt;
  bodyVY+=(ty-bodyY)*dt*85;bodyVY*=Math.exp(-dt*10);bodyY+=bodyVY*dt;
  bodyVR+=(tr-bodyRoll)*dt*48;bodyVR*=Math.exp(-dt*8);bodyRoll+=bodyVR*dt;
- tailPulse+=(beat-tailPulse)*(1-Math.exp(-dt*5));
+ tailPulse+=(beat-tailPulse)*(1-Math.exp(-dt*11));
  motionHistory.push({t:clock,x:bodyX,y:bodyY,roll:bodyRoll,pulse:tailPulse,distance});
  beatHistory.push({t:clock,value:beat});
  while(motionHistory.length>2&&motionHistory[1].t<clock-1.25)motionHistory.shift();
@@ -302,13 +302,16 @@ function resetGestureReference(){
  lastTwist=pts.length>=2?Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x):null;
 }
 canvas.addEventListener("wheel", e => e.preventDefault(), {passive:false});
+let tapStart=null;
 canvas.addEventListener('pointerdown',e=>{
  if(!active||(e.pointerType==='mouse'&&e.button!==0))return;
+ tapStart=fingers.size ? null : {x:e.clientX,y:e.clientY,time:e.timeStamp};
  e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
  canvas.classList.add('mood-dragging');resetGestureReference();
 });
 canvas.addEventListener('pointermove',e=>{
  if(!active||!fingers.has(e.pointerId))return;
+ if(tapStart && Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>7) tapStart=null;
  e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  const pts=[...fingers.values()];
  if(pts.length>=2){
@@ -321,7 +324,10 @@ canvas.addEventListener('pointermove',e=>{
  }
  rotation=Math.atan2(Math.sin(rotation),Math.cos(rotation));
 });
-function endGesture(e){fingers.delete(e.pointerId);resetGestureReference();if(!fingers.size)canvas.classList.remove('mood-dragging');}
+function endGesture(e){
+ if(active && e.type==='pointerup' && tapStart && e.timeStamp-tapStart.time<300) window.mMood.tap();
+ tapStart=null;
+ fingers.delete(e.pointerId);resetGestureReference();if(!fingers.size)canvas.classList.remove('mood-dragging');}
 canvas.addEventListener('pointerup',endGesture);
 canvas.addEventListener('pointercancel',endGesture);
 canvas.addEventListener('lostpointercapture',endGesture);
@@ -331,6 +337,6 @@ btn.addEventListener('click', e=>{
   e.stopPropagation(); // Keep visualizer actions out of the player-open metric.
   toggle(!active);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)toggle(false)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)toggle(false)},true);
 window.addEventListener('pagehide',()=>{if(active)toggle(false)});
 })();
