@@ -21,8 +21,8 @@
   <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css" />
 
   <!-- CSS + Blogger Loader -->
-  <link rel="stylesheet" href="desktop.css?v=anessa-1" />
-  <script src="desktop.js"></script>
+  <link rel="stylesheet" href="desktop.css?v=v14" />
+  <script src="desktop.js?v=14"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="mpathy-config.js"></script>
   <script defer src="mpathy.js"></script>
@@ -140,6 +140,7 @@ function loadAllFeeds() {
         <svg class="icon-pathy" viewBox="0 0 100 95" aria-hidden="true"><path d="M19 13 H76 Q84 13 84 21 V61 Q84 69 76 69 H40 L22 83 Q18 86 18 81 V69 H17 Q9 69 9 61 V21 Q9 13 19 13 Z" fill="rgba(0,0,0,.04)" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 56 C40 51 25 43 29 33 C33 24 43 28 47 34 C51 28 61 24 65 33 C69 43 54 51 48 56 Q47 57 46 56Z" fill="#808080"/></svg>
         <span class="icon-label">mPathy</span><span class="icon-badge" id="mpathy-badge" hidden></span>
       </div>
+      <div id="running" role="group" aria-label="Open windows"></div>
     </div>
 
 
@@ -703,14 +704,19 @@ function loadAllFeeds() {
     
     <!-- =============== TASKBAR =============== -->
     
+  <span id="mood-mode" hidden>Ambient mode</span>
   <canvas id="mood-visualizer" hidden aria-label="Emerald wireframe highway visualizer: the black wireframe of Anessa, a 1971 Volkswagen Beetle, driving toward a semicircular sun"></canvas>
-  <script defer src="anessa.js"></script>
+  <script defer src="anessa.js?v=14"></script>
   <!-- =============== mSound =============== -->
   <div id="mSound" role="group" aria-label="mMood SoundCloud player">
     <iframe id="mood-player" title="mMood playlist" style="position:absolute;visibility:hidden" inert allow="autoplay; encrypted-media"
       src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fplaylists%2F2354834667&amp;auto_play=false&amp;visual=false&amp;show_comments=false"></iframe>
     <div class="mood-unit">
-      <button class="mood-launch" aria-label="Play mMood"><span aria-hidden="true">▶</span></button>
+      <div class="transport">
+        <button id="prev" aria-label="Previous track" disabled>◀◀</button>
+        <button class="mood-launch" aria-label="Play mMood"><span aria-hidden="true">▶</span></button>
+        <button id="next" aria-label="Next track" disabled>▶▶</button>
+      </div>
       <button class="mood-display" aria-expanded="false" aria-controls="mood-player">
         <span class="mood-display-top"><strong>mMood</strong><small>SoundCloud</small></span>
         <span class="mood-display-bottom" aria-live="polite">Show playlist</span>
@@ -718,80 +724,7 @@ function loadAllFeeds() {
       <button type="button" id="mood-visualizer-toggle" class="mood-visualizer-button" aria-label="Toggle Anessa visualizer" aria-pressed="false" title="Toggle Anessa visualizer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 4 16 4-12 3 4h2"/></svg></button>
     </div>
   </div>
-  <script>
-    (() => {
-      const frame = document.getElementById("mood-player");
-      const button = document.querySelector(".mood-launch");
-      const display = document.querySelector(".mood-display");
-      const label = display.querySelector(".mood-display-bottom");
-      let widget, ready = false, playing = false, pending = false, timer;
-
-      let track = "";
-      function renderDisplay() {
-        const action = frame.inert ? "Show playlist" : "Hide playlist";
-        label.textContent = track || action;
-        display.title = track ? track + " · " + action : action;
-        display.setAttribute("aria-label", display.title);
-      }
-
-      function refreshTrack() {
-        widget.getCurrentSound(sound => {
-          track = sound?.title || "";
-          renderDisplay();
-        });
-      }
-
-      function expand(open) {
-        frame.style.visibility = open ? "visible" : "hidden";
-        frame.style.position = open ? "static" : "absolute";
-        frame.inert = !open;
-        display.setAttribute("aria-expanded", String(open));
-        renderDisplay();
-      }
-
-      function update(active) {
-        clearTimeout(timer);
-        pending = false;
-        playing = active;
-        button.firstElementChild.textContent = active ? "Ⅱ" : "▶";
-        button.setAttribute("aria-label", active ? "Pause mMood" : "Play mMood");
-      }
-
-      function fallback() {
-        update(false);
-        label.textContent = "Tap here for SoundCloud controls";
-      }
-
-      renderDisplay();
-      display.onclick = () => expand(frame.inert);
-      button.onclick = () => {
-        if (playing) return widget.pause();
-        if (pending) return fallback();
-        pending = true;
-        button.firstElementChild.textContent = "…";
-        timer = setTimeout(fallback, 6000);
-        if (ready) widget.play();
-      };
-
-      const api = document.createElement("script");
-      api.src = "https://w.soundcloud.com/player/api.js";
-      api.onload = () => {
-        widget = SC.Widget(frame);
-        const events = SC.Widget.Events;
-        widget.bind(events.READY, () => {
-          ready = true;
-          if (pending) widget.play();
-        });
-        widget.bind(events.PLAY, () => { update(true); refreshTrack(); });
-        widget.bind(events.PAUSE, () => update(false));
-        widget.bind(events.FINISH, () => update(false));
-        widget.bind(events.ERROR, () => { if (pending || playing) fallback(); });
-      };
-      api.onerror = () => { button.onclick = () => expand(true); };
-      document.head.appendChild(api);
-    })();
-  </script>
-<div id="taskbar"></div>
+  <script defer src="mmood.js?v=14"></script>
 
   </div> <!-- closes .desktop-root -->
 

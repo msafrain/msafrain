@@ -32,17 +32,56 @@
         markNavigation();
       }
 
+      const rail = document.querySelector(".desktop-icons");
+      const running = document.getElementById("running");
+      function syncRail() {
+        document.querySelectorAll("#mSafrain .window").forEach(win => {
+          const key = win.dataset.windowId;
+          const pinned = rail.querySelector('.desktop-icon[data-window-id="' + key + '"]');
+          let icon = pinned || document.getElementById("running-" + key);
+          if (win.classList.contains("closed") && !pinned) {
+            icon?.remove();
+            return;
+          }
+          if (!icon) {
+            icon = document.createElement("button");
+            icon.id = "running-" + key;
+            icon.dataset.windowId = key;
+            const base = key.replace(/-archive$/, "");
+            const source = {mchapters:"m-diary", mletters:"m-envelope"}[base];
+            const art = source ? rail.querySelector("." + source + " > div").cloneNode(true) : new Image();
+            if (!source) {
+              art.alt = "";
+              art.src = "icons/" + base + ".svg";
+            }
+            const title = win.querySelector(".windowTitle").textContent.trim();
+            icon.title = title;
+            const label = document.createElement("span");
+            label.textContent = title.replace(/ Archives?$/, "");
+            icon.classList.toggle("archive-icon", base !== key);
+            icon.append(art, label);
+            running.append(icon);
+            running.scrollTop = running.scrollHeight;
+          }
+          const minimized = win.classList.contains("minimizedWindow");
+          icon.classList.toggle("dim", minimized);
+          icon.setAttribute("aria-current", String(win.classList.contains("activeWindow")));
+          icon.setAttribute("aria-label", (minimized ? "Restore " : "Open ") +
+            (pinned ? pinned.querySelector(".icon-label").textContent : icon.title));
+        });
+      }
+
       function fitWindow(el) {
         if (mobile.matches || el.classList.contains("fullSizeWindow") || !el.offsetWidth) return;
-        el.style.left = Math.max(0, Math.min(el.offsetLeft, innerWidth - el.offsetWidth)) + "px";
-        el.style.top = Math.max(27, Math.min(el.offsetTop, innerHeight - el.offsetHeight - 40)) + "px";
+        el.style.left = Math.max(0, Math.min(el.offsetLeft, rail.getBoundingClientRect().left - el.offsetWidth - 4)) + "px";
+        el.style.top = Math.max(27, Math.min(el.offsetTop, innerHeight - el.offsetHeight - 90)) + "px";
       }
 
       function focusNext() {
         const next = $(".window:visible").get().sort((a,b) => b.style.zIndex - a.style.zIndex)[0];
         $(".activeWindow").removeClass("activeWindow");
         if (next) makeWindowActive(next.dataset.id);
-        else markNavigation();
+        else { syncRail(); markNavigation(); }
       }
 
       function makeWindowActive(thisid) {
@@ -55,8 +94,7 @@
         $("#window" + thisid).css("z-index", 1000);
         $("#mSafrain .window").removeClass("activeWindow");
         $("#window" + thisid).addClass("activeWindow");
-        $("#mSafrain .taskbarPanel").removeClass("activeTab");
-        $("#minimPanel" + thisid).addClass("activeTab");
+        syncRail();
         markNavigation();
       }
 
@@ -64,13 +102,13 @@
         if (typeof id === "undefined" || id === null) return;
 
         $("#window" + id).addClass("minimizedWindow");
-        $("#minimPanel" + id).addClass("minimizedTab").removeClass("activeTab");
+
         focusNext();
       }
 
       function openMinimized(id) {
         $("#window" + id).removeClass("minimizedWindow");
-        $("#minimPanel" + id).removeClass("minimizedTab");
+
         makeWindowActive(id);
         fitWindow(document.getElementById("window" + id));
       }
@@ -95,8 +133,6 @@
         } else {
           makeWindowActive(id);
         }
-
-        $("#minimPanel" + id).removeClass("closed");
 
         fitWindow(document.getElementById("window" + id));
         // Mobile: scroll to window
@@ -143,7 +179,7 @@
         if (typeof id === "undefined" || id === null) return;
 
         $("#window" + id).addClass("closed");
-        $("#minimPanel" + id).addClass("closed").removeClass("activeTab");
+
         focusNext();
       }
 
@@ -160,11 +196,6 @@
 $("#mSafrain .window").each(function () {
   var $win = $(this);
   var key = ($win.attr("data-window-id") || ("window-" + i)).toString().trim();
-
-  var title =
-    $win.attr("data-title") ||
-    $win.find(".windowTitle").text().trim() ||
-    key;
 
   // preset base positions for main windows
   var presetPositions = {
@@ -188,20 +219,6 @@ $("#mSafrain .window").each(function () {
   $win.attr("data-id", i);
 
   if (key) { keyToId[key] = i; }
-
-  $("#taskbar").append(
-    '<button class="taskbarPanel" id="minimPanel' +
-      i +
-      '" data-id="' +
-      i +
-      '">' +
-      title +
-      "</button>"
-  );
-
-  if ($win.hasClass("closed")) {
-    $("#minimPanel" + i).addClass("closed");
-  }
 
   $win.attr("id", "window" + i);
   i++;
@@ -243,22 +260,7 @@ $("#mSafrain .window").each(function () {
         fitWindow(win[0]);
       });
 
-      // Taskbar click
-      $("#mSafrain").on("click", ".taskbarPanel", function () {
-        var id = $(this).attr("data-id");
-
-        if (mobile.matches || $(this).hasClass("closed")) {
-          openWindow(id);
-        } else if ($(this).hasClass("activeTab")) {
-          minimizeWindow(id);
-        } else if ($(this).hasClass("minimizedTab")) {
-          openMinimized(id);
-        } else {
-          makeWindowActive(id);
-        }
-      });
-
-            // Launchbar buttons (top buttons)
+      // Launchbar buttons (top buttons)
       $(document).on("click", ".openWindow, .by-category", function () {
         var key = $(this).attr("data-window-id");
         openWindowByKey(key);
@@ -332,9 +334,11 @@ $("#mSafrain .window").each(function () {
           this.click();
         }
       });
-      $(document).on("click", ".desktop-icon", function () {
+      $(document).on("click", ".desktop-icon, #running button", function () {
         var key = $(this).attr("data-window-id");
-        openWindowByKey(key);
+        const id = keyToId[key];
+        if (!mobile.matches && $("#window" + id).hasClass("activeWindow")) minimizeWindow(id);
+        else openWindowByKey(key);
       });
 
             // mVisual: click image to show alt-text popup
@@ -715,7 +719,6 @@ function handle_mThoughts_archive(json) {
 
   el.innerHTML = html;
 }
-
 
 /* ===== mCommentary (label: mCommentary) ===== */
 function load_mCommentary() {
@@ -1262,7 +1265,6 @@ function handle_mVisual_archive(json) {
   el.innerHTML = html;
 }
 
-
 /* ===== mLaws (label: mLaws) ===== */
 function load_mLaws() {
   bloggerJsonp("mLaws", 6, "handle_mLaws");
@@ -1412,7 +1414,6 @@ function handle_mStudy_archive(json) {
 
   el.innerHTML = html;
 }
-
 
 /* ===== mVault (label: mVault) ===== */
 function load_mVault() {

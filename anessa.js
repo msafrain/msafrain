@@ -4,7 +4,7 @@ const root=document.getElementById('mSafrain'),canvas=document.getElementById('m
 const W=1200,H=675,cx=W/2,horizon=302;
 let active=false,clock=0,distance=0,energy=0,beat=0,previous=0,raf=0,rotation=0;
 const fingers=new Map();let lastSingle=null,lastTwist=null;
-let driveSpeed=60,bodyX=0,bodyY=0,bodyRoll=0,bodyVX=0,bodyVY=0,bodyVR=0,tailPulse=0;
+let driveSpeed=12,bodyX=0,bodyY=0,bodyRoll=0,bodyVX=0,bodyVY=0,bodyVR=0,tailPulse=0;
 const motionHistory=[],beatHistory=[];
 function historyAt(hist,t,fallback){if(!hist.length)return fallback;for(let i=hist.length-1;i>=0;i--){if(hist[i].t<=t){if(i===hist.length-1)return hist[i];let a=hist[i],b=hist[i+1],f=Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t||1))),o={};for(let k in a)o[k]=typeof a[k]==='number'?a[k]+(b[k]-a[k])*f:a[k];return o}}return hist[0]}
 
@@ -46,7 +46,7 @@ function draw(){
  // Unfilled terrain triangles flow toward the camera on both sides.
  const roadHalf=4.8,near=6.1,far=114,step=5.2;
  // Delayed world-space geometry uses the actual past travelled distance, not duplicated random meshes.
- const trailSamples=[{lag:.047,alpha:.22},{lag:.105,alpha:.115},{lag:.175,alpha:.052}].map(v=>({lag:v.lag,alpha:v.alpha,delta:Math.max(0,distance-historyAt(motionHistory,clock-v.lag,{distance}).distance)}));
+ const trailSamples=[{lag:.047,alpha:.22},{lag:.105,alpha:.115},{lag:.175,alpha:.052}].map(v=>({lag:v.lag,alpha:v.alpha*(.65+beat*1.8),delta:Math.max(0,distance-historyAt(motionHistory,clock-v.lag*(1+beat*.6),{distance}).distance)}));
  let shift=distance%step,base=Math.floor(distance/step),zs=[];
  for(let k=0;k<24;k++){let z=near+k*step-shift;if(z>near-1.6)zs.push([z,k+base])}
  if(zs[0][0]>near)zs.unshift([zs[0][0]-step,zs[0][1]-1]);
@@ -92,7 +92,7 @@ function draw(){
    }
   }
   const wave=historyAt(beatHistory,clock-Math.max(0,(118-z)*.0035),{value:0}).value;
-  line(...project(-roadHalf,z),...project(roadHalf,z),'rgba(0,157,110,'+Math.min(.76,.1+4.8/z+wave*.2)+')',z<18?1.65:1);
+  line(...project(-roadHalf,z),...project(roadHalf,z),'rgba(0,157,110,'+Math.min(.76,.1+4.8/z+wave*.65)+')',(z<18?1.65:1)+wave*2);
   for(let s of [-1,1]){
    let p=project(s*roadHalf,z);ctx.strokeStyle='rgba(0,151,100,.65)';ctx.lineWidth=1;ctx.strokeRect(p[0]-1,p[1]-1,2,2);
    if(z<38){
@@ -188,9 +188,9 @@ function draw(){
   }
  }
  ctx.save();ctx.translate(carX,carY);ctx.rotate(pose.roll);ctx.scale(1+beat*.006,1+beat*.006);
- const red='rgba(8,12,15,.96)',redDetail='rgba(30,39,43,.88)',redFine='rgba(67,78,83,.70)',lamp='rgba(240,20,42,'+(.78+pose.pulse*.19)+')';
+ const red='rgba(8,12,15,.96)',redDetail='rgba(151,172,172,.88)',redFine='rgba(168,188,190,.70)',lamp='rgba(240,20,42,'+(.78+pose.pulse*.19)+')';
  ctx.shadowColor='rgba(20,32,34,.36)';ctx.shadowBlur=1.8;
- function contour(fn,color=red,width=1.6){ctx.beginPath();fn(ctx);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+ function contour(fn,color=red,width=1.6){ctx.beginPath();fn(ctx);if(color===red){ctx.strokeStyle="rgba(186,207,203,.82)";ctx.lineWidth=width+1.7;ctx.stroke()}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
  // Tall rounded cabin, rear roof seam and characteristic rear window.
  contour(c=>{c.moveTo(-72,5);c.bezierCurveTo(-78,-17,-79,-51,-66,-76);c.bezierCurveTo(-55,-101,-30,-109,0,-109);c.bezierCurveTo(30,-109,55,-101,66,-76);c.bezierCurveTo(79,-51,78,-17,72,5)},red,2.4);
  contour(c=>{c.moveTo(-69,-27);c.bezierCurveTo(-68,-54,-64,-78,-48,-89);c.quadraticCurveTo(0,-105,48,-89);c.bezierCurveTo(64,-78,68,-54,69,-27)},redFine,1.15);
@@ -237,22 +237,29 @@ function draw(){
  ctx.shadowBlur=0;
  ctx.restore();
 }
+let revision=-1;
 function update(t){
  if(!active)return;
  let dt=Math.min(.045,Math.max(0,(t-previous)/1000));previous=t;
 
- // SoundCloud plays in a separate origin. Drive autonomously without audio access.
- if(reduced.matches) dt *= .14;
- const target=.14+.08*Math.sin(clock*2.6);
- if(!reduced.matches && Math.floor(clock*1.85)!==Math.floor((clock+dt)*1.85)) beat=.53;
- energy+=(target-energy)*(1-Math.exp(-dt*10));
- beat*=Math.pow(.025,dt);
+ const audio=window.mMood.sample(t);
+ if(revision!==audio.revision){
+   revision=audio.revision;
+   motionHistory.length=beatHistory.length=0;
+   beat=tailPulse=0;
+ }
+ const strength=reduced.matches ? .14 : 1;
+ const target=audio.energy*strength;
+ energy+=(target-energy)*(1-Math.exp(-dt/(target > energy ? .035 : .28)));
+ const impulse=Math.max(audio.bass**1.5,audio.onset)*strength;
+ beat+=(impulse-beat)*(1-Math.exp(-dt/(impulse > beat ? .02 : .22)));
+ if(reduced.matches) dt*=.2;
  clock+=dt;
  // Smooth acceleration and damped spring response. Near and far mesh retain the same world speed.
- driveSpeed+=(57+energy*44+beat*34-driveSpeed)*(1-Math.exp(-dt*3.2));
+ driveSpeed+=(12+energy*72+beat*32-driveSpeed)*(1-Math.exp(-dt*3.2));
  distance+=dt*driveSpeed;
  const tx=8*Math.sin(clock*.78)+2.5*Math.sin(clock*1.38+.6);
- const ty=1.6*Math.sin(distance*.43)+.8*Math.sin(distance*.83)-beat*1.8;
+ const ty=1.6*Math.sin(distance*.43)+.8*Math.sin(distance*.83)-beat*5;
  const tr=.012*Math.sin(clock*.78-1)+.008*Math.sin(distance*.44);
  bodyVX+=(tx-bodyX)*dt*46;bodyVX*=Math.exp(-dt*8);bodyX+=bodyVX*dt;
  bodyVY+=(ty-bodyY)*dt*85;bodyVY*=Math.exp(-dt*10);bodyY+=bodyVY*dt;
@@ -267,6 +274,8 @@ function update(t){
 
 function toggle(val) {
  active=val;
+ document.getElementById('mood-mode').hidden=!val;
+ revision=-1;
  canvas.hidden=!val;
  root.classList.toggle('mood-visualizing',val);
  btn.setAttribute('aria-pressed',String(val));
